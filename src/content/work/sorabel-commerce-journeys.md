@@ -3,12 +3,10 @@ order: 3
 company: Sorabel
 year: '2019'
 listTitle: Full-stack QA as a solo QA
-subtitle: End-to-end & full-stack testing
-previewFocus: Full-stack QA · Solo QA
-previewBg: '#efe8e5'
-previewFg: '#573a37'
+summary: Pertama kali menjadi full-stack QA, sekaligus satu-satunya QA di tim.
+thumb: assets/solo-qa-end-to-end.png
+thumbAlt: Diagram satu QA melewati empat tahap pengujian
 published: true
-previewImage: assets/solo-qa-end-to-end-thumb.svg
 image: assets/solo-qa-end-to-end.svg
 imageAlt: 'Diagram satu QA yang melewati black box testing, manual testing, automation test, dan CI/CD pipeline'
 imageCaption: Proses QA end to end yang dijalankan satu orang, disederhanakan.

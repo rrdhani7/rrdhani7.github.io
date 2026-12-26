@@ -5,3 +5,6 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 export function sitePath(path: string): string {
   return `${base}${path.replace(/^\//, '')}`;
 }
+
+export const linkedinUrl = 'https://www.linkedin.com/in/rrdhani/';
+export const contactEmail = '[EMAIL]';

@@ -1,0 +1,27 @@
+---
+import { sitePath } from '../lib/site';
+
+interface Props {
+  href?: string;
+  thumb: string;
+  thumbAlt: string;
+  meta: string;
+  title: string;
+  summary: string;
+  badge?: string;
+  category?: string;
+}
+
+const { href, thumb, thumbAlt, meta, title, summary, badge, category } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+
+<Tag class="entry" href={href && sitePath(href)} data-category={category}>
+  <span class="entry-thumb"><img src={sitePath(thumb)} alt={thumbAlt} loading="lazy" /></span>
+  <span class="entry-copy">
+    <span class="entry-meta">{meta}</span>
+    <span class="entry-title">{title}</span>
+    <span class="entry-summary">{summary}</span>
+    {badge && <span class="entry-badge">{badge}</span>}
+  </span>
+</Tag>

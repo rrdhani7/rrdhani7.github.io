@@ -3,12 +3,10 @@ order: 5
 company: Verint
 year: '2016'
 listTitle: Parallel testing with Selenium Grid
-subtitle: Juara 2 · Verint Innovation Week
-previewFocus: Juara 2 · Innovation Week 2016
-previewBg: '#e5ebf0'
-previewFg: '#284057'
+summary: Juara 2 Verint Innovation Week 2016 lewat riset parallel testing.
+thumb: assets/selenium-grid.png
+thumbAlt: Diagram Selenium Grid membagi test ke tiga node
 published: true
-previewImage: assets/selenium-grid-thumb.svg
 image: assets/selenium-grid.svg
 imageAlt: 'Diagram Selenium Grid: test suite mengirim test ke hub, lalu hub membagi test ke tiga node browser yang berjalan bersamaan'
 imageCaption: Cara kerja Selenium Grid, disederhanakan.

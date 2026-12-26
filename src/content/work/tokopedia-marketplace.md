@@ -3,12 +3,10 @@ order: 4
 company: Tokopedia
 year: '2017'
 listTitle: Flash sale reliability project
-subtitle: Load testing on checkout
-previewFocus: Flash sale · Load testing
-previewBg: '#e4efdf'
-previewFg: '#20452c'
+summary: Load testing agar fitur checkout siap menerima jutaan traffic saat flash sale.
+thumb: assets/flash-sale-reliability.png
+thumbAlt: Grafik load test checkout saat flash sale
 published: true
-previewImage: assets/flash-sale-reliability-thumb.svg
 image: assets/flash-sale-reliability.svg
 imageAlt: 'Grafik load test checkout: traffic naik tajam saat flash sale mulai, sementara waktu respons tetap di bawah batas aman'
 imageCaption: Gambaran load testing checkout saat flash sale, disederhanakan.

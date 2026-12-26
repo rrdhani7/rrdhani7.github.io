@@ -1,0 +1,50 @@
+---
+import ReportCover from './ReportCover.astro';
+import { sitePath } from '../lib/site';
+
+interface Props {
+  title: string;
+}
+---
+
+<section class="preview" aria-label="Preview isi">
+  <div class="wrap">
+    <div class="preview-head">
+      <h2>Preview isi</h2>
+      <a href="#sampel">Lihat 6 halaman sampel</a>
+    </div>
+    <div class="preview-grid">
+      <figure>
+        <ReportCover title={Astro.props.title} />
+        <figcaption>Cover</figcaption>
+      </figure>
+      <figure>
+        <span class="sheet">
+          <span class="sheet-title">Peta alur</span>
+          <i style="width:70%"></i><i style="width:55%"></i>
+          <img src={sitePath('assets/claude-qa-workflow.jpg')} alt="" />
+          <i style="width:90%"></i><i style="width:80%"></i><i style="width:60%"></i>
+        </span>
+        <figcaption>Hal. 4 · Peta alur</figcaption>
+      </figure>
+      <figure>
+        <span class="sheet">
+          <span class="sheet-title">Template CLAUDE.md</span>
+          <i style="width:75%"></i>
+          <code class="sheet-code"><b class="teal"># CLAUDE.md</b><b>## Sumber kebenaran</b><span>- AC menang atas OQ</span><span>- Desain final &gt; PRD</span><b>## Test case</b><span>- Sebut sumber per</span><span>&nbsp;&nbsp;skenario</span></code>
+          <i style="width:85%"></i><i style="width:65%"></i>
+        </span>
+        <figcaption>Hal. 9 · Template</figcaption>
+      </figure>
+      <figure>
+        <span class="sheet">
+          <span class="sheet-title">Format test case</span>
+          <i style="width:70%"></i>
+          <span class="sheet-table">{Array.from({ length: 6 }, () => <span><i></i><i></i><i></i></span>)}</span>
+          <span class="sheet-lock">Ada di versi lengkap</span>
+        </span>
+        <figcaption>Hal. 15 · Format test case</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>

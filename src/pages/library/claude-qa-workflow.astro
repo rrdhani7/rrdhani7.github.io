@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ReportCover from '../../components/ReportCover.astro';
+import ReportPreview from '../../components/ReportPreview.astro';
+import SampleForm from '../../components/SampleForm.astro';
+import { sitePath } from '../../lib/site';
+
+const coverTitle = 'Claude untuk workflow QA';
+const price = '[HARGA]';
+const pageCount = '[N]';
+const chapters = [
+  'Kenapa test case dari AI sulit dipercaya',
+  'Menyiapkan sumber: Jira, PRD, Slack, Figma',
+  'Aturan ground truth dan prioritas sumber',
+  'Menandai discrepancy yang layak diangkat',
+  'Template CLAUDE.md dan format test case',
+  'Menjalankan tiap sprint dan mengukur hasilnya',
+];
+---
+
+<BaseLayout title="Playbook: Claude untuk workflow QA · Rahmat Ramadhani" description="Playbook PDF: mengubah PRD dan tiket Jira menjadi test case dengan ground truth, lengkap dengan template.">
+  <main>
+    <div class="wrap report-top">
+      <a class="back-link" href={sitePath('index.html?section=library')}><span aria-hidden="true">←</span>&nbsp;Library</a>
+      <header class="report-header">
+        <div class="report-cover"><ReportCover title={coverTitle} /></div>
+        <div>
+          <p class="eyebrow">Report PDF · Workflow AI</p>
+          <h1>Playbook: Claude untuk workflow QA</h1>
+          <p class="report-dek">Cara saya mengubah PRD dan tiket Jira menjadi test case dengan ground truth, lengkap dengan template yang bisa langsung dipakai.</p>
+          <p class="report-meta">{pageCount} halaman · Bahasa Indonesia · PDF</p>
+          <div class="actions">
+            <button class="button" type="button" data-pending-buy>Beli PDF · {price}</button>
+            <a class="text-link" href="#sampel">Unduh sampel gratis</a>
+          </div>
+          <p class="form-status" role="status" data-buy-status></p>
+          <a class="case-link" href={sitePath('work/populix-research-products.html')}>Baca studi kasusnya di Work&nbsp;<span aria-hidden="true">→</span></a>
+        </div>
+      </header>
+    </div>
+    <ReportPreview title={coverTitle} />
+    <div class="wrap report-bottom">
+      <div class="report-columns">
+        <section>
+          <h2>Isi report</h2>
+          <ol class="chapters">{chapters.map((chapter) => <li>{chapter}</li>)}</ol>
+        </section>
+        <section>
+          <h2>Cocok untuk</h2>
+          <ul class="audience">
+            <li><strong>QA engineer</strong> yang mulai memakai AI dan ingin hasilnya bisa dicek.</li>
+            <li><strong>QA lead</strong> yang ingin standar test case seragam di tim.</li>
+            <li><strong>Product atau engineering manager</strong> yang ingin discrepancy ketemu sebelum sprint berjalan.</li>
+          </ul>
+          <div class="author">
+            <img src={sitePath('assets/portrait-halftone.jpg')} alt="Potret Rahmat Ramadhani bergaya halftone" width="52" height="52" />
+            <span><strong>Rahmat Ramadhani</strong><span>QA Engineer, 10+ tahun di Tokopedia, HappyFresh, Verint, dan Populix.</span></span>
+          </div>
+        </section>
+      </div>
+      <SampleForm />
+    </div>
+  </main>
+  <script>import '../../scripts/pending.js';</script>
+</BaseLayout>

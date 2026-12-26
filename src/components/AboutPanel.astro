@@ -1,8 +1,26 @@
-<section class="view about-view" data-panel="about" aria-label="About" hidden>
+---
+const services = [
+  { title: 'Review strategi QA', body: 'Satu sesi membedah proses testing tim, lalu kamu dapat daftar prioritas perbaikan.', price: '[HARGA]' },
+  { title: 'Setup workflow AI untuk tim QA', body: 'Mendampingi tim memakai AI dari requirement sampai test case, lengkap dengan template yang dipakai ulang.', price: '[HARGA]' },
+  { title: 'Workshop internal', body: 'Sesi praktik untuk tim tentang automation dan AI dalam testing.', price: '[HARGA]' },
+];
+---
+
+<section data-panel="about" aria-label="About" hidden>
   <div class="about-copy">
     <p>Saya melihat QA sebagai cara memahami risiko produk sebelum masalah sampai ke pengguna. Karena itu, saya mulai dari konteks dan requirement, lalu memilih pengujian manual, automation, atau bantuan AI sesuai masalahnya.</p>
     <p>Di Verint saya membangun fondasi QA automation. Di Tokopedia saya menguji fungsi dan performa marketplace dengan traffic tinggi. Di Sorabel saya bekerja lintas stack dan alur end-to-end. Kini di Populix saya mengeksplorasi AI-driven testing.</p>
-    <p>Saya berbagi pendekatan itu lewat studi kasus, tulisan, dan eksperimen yang bisa dipakai ulang. Saya terbuka untuk diskusi tentang strategi QA, automation, dan penerapan AI dalam testing, serta peluang karier yang relevan.</p>
-    <div class="connect"><p>Kontak</p><a href="https://www.linkedin.com/in/rrdhani/" target="_blank" rel="noreferrer">Hubungi saya di LinkedIn ↗</a></div>
+  </div>
+  <div class="services">
+    <h2>Cara kerja sama</h2>
+    <div class="service-grid">
+      {services.map((service) => (
+        <div class="service">
+          <h3>{service.title}</h3>
+          <p>{service.body}</p>
+          <p class="service-price">Mulai {service.price}</p>
+        </div>
+      ))}
+    </div>
   </div>
 </section>
