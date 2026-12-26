@@ -1,0 +1,36 @@
+---
+const professions = ['QA Engineer', 'QA Lead atau Manager', 'Software Engineer', 'Product Manager', 'Engineering Manager', 'Lainnya'];
+---
+
+<section class="form-card" id="sampel" aria-label="Unduh sampel">
+  <p class="form-tag">GRATIS</p>
+  <h2>Unduh 6 halaman sampel</h2>
+  <p class="form-dek">Isi data singkat di bawah, link unduhan dikirim ke email kamu.</p>
+  <form class="sample-form" method="post" data-pending-form>
+    <div class="field-grid">
+      <div>
+        <label for="dl-nama">Nama</label>
+        <input id="dl-nama" name="nama" type="text" autocomplete="name" placeholder="Nama lengkap" required />
+      </div>
+      <div>
+        <label for="dl-email">Email</label>
+        <input id="dl-email" name="email" type="email" autocomplete="email" placeholder="nama@email.com" required />
+      </div>
+      <div>
+        <label for="dl-profesi">Profesi</label>
+        <select id="dl-profesi" name="profesi" required>
+          <option value="">Pilih profesi</option>
+          {professions.map((profession) => <option>{profession}</option>)}
+        </select>
+      </div>
+      <div>
+        <label for="dl-kantor">Kantor <span>(opsional)</span></label>
+        <input id="dl-kantor" name="kantor" type="text" autocomplete="organization" placeholder="Nama perusahaan" />
+      </div>
+    </div>
+    <label class="checkbox"><input name="langganan" type="checkbox" />Kirimi saya kabar report dan tulisan baru. Bisa berhenti kapan saja.</label>
+    <button class="button" type="submit">Unduh sampel gratis</button>
+    <p class="form-status" role="status"></p>
+    <p class="form-note">Data hanya dipakai untuk mengirim report, tidak dibagikan ke pihak lain.</p>
+  </form>
+</section>

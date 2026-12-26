@@ -16,9 +16,9 @@ const { Content } = await render(entry);
   title={entry.data.title}
   description={entry.data.description}
   sourceUrl={entry.data.sourceUrl}
-  backLabel="Explorations"
-  backHref="index.html?section=explorations"
-  kicker={`EXPLORATIONS / ${entry.data.type}`}
+  backLabel="Library"
+  backHref="index.html?section=library"
+  kicker={`Library · ${entry.data.type}`}
   headline={entry.data.title}
   dek={entry.data.dek}
   ctaTitle={entry.data.ctaTitle}
@@ -32,8 +32,10 @@ const { Content } = await render(entry);
   </figure>
   <Content />
   <Fragment slot="footer">
-    {entry.data.sourceUrl ? <a href={entry.data.sourceUrl} target="_blank" rel="noreferrer">Tulisan asli di LinkedIn ↗</a> : <span>Dhani · QA Engineer</span>}
-    <button class="detail-share" type="button" data-share-linkedin>Bagikan di LinkedIn ↗</button>
+    <div class="detail-source">
+      {entry.data.sourceUrl && <a href={entry.data.sourceUrl} target="_blank" rel="noreferrer">Tulisan asli di LinkedIn ↗</a>}
+      <button type="button" data-share-linkedin>Bagikan di LinkedIn ↗</button>
+    </div>
   </Fragment>
   <script>import '../../scripts/share.js';</script>
 </DetailLayout>

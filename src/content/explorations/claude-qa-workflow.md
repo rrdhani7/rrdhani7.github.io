@@ -1,20 +1,17 @@
 ---
-order: 1
 published: true
-listTitle: Claude for QA workflow
-listMeta: Note · Read the full workflow ↗
 title: Claude untuk workflow QA
 description: Workflow Dhani menggunakan Claude untuk menyusun test case QA dari sumber requirement yang dapat ditelusuri.
 dek: Dari source of truth ke test case yang siap direview, dengan Claude sebagai rekan kerja QA.
-type: NOTE
+type: Catatan
 image: assets/claude-qa-workflow.jpg
 imageAlt: 'Diagram workflow Claude: sumber requirement, pemeriksaan perbedaan, penyusunan test case, dan review'
 imageCaption: Diagram lengkap workflow Claude untuk QA.
 sourceUrl: https://lnkd.in/p/dnWsBRdJ
 ctaTitle: Ingin menerapkan workflow serupa?
 ctaBody: Saya sedang merapikannya menjadi template dan report praktis. Anda bisa menghubungi saya untuk membahas penerapan atau meminta preview.
-ctaLabel: Lihat profil & kontak ↗
-ctaHref: index.html?section=about
+ctaLabel: Lihat playbook PDF →
+ctaHref: library/claude-qa-workflow.html
 ---
 
 Beberapa bulan terakhir saya mulai pakai Claude untuk membuat test case, dan ternyata cukup membantu untuk pekerjaan QA sehari-hari.

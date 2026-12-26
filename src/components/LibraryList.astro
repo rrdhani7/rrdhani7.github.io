@@ -1,0 +1,20 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import EntryRow from './EntryRow.astro';
+
+interface Props {
+  entries: CollectionEntry<'library'>[];
+}
+
+const { entries } = Astro.props;
+const filters = [['all', 'Semua'], ['workflow-ai', 'Workflow AI'], ['riset', 'Riset']];
+---
+
+<section data-panel="library" aria-label="Library">
+  <div class="filters" role="group" aria-label="Filter Library">
+    {filters.map(([value, label]) => (
+      <button type="button" data-filter={value} aria-pressed={value === 'all' ? 'true' : 'false'}>{label}</button>
+    ))}
+  </div>
+  {entries.map(({ data }) => <EntryRow {...data} />)}
+</section>

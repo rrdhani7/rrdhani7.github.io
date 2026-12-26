@@ -7,33 +7,48 @@ const work = defineCollection({
   schema: z.object({
     order: z.number().int().positive(),
     company: z.string(),
-    year: z.string().optional(),
+    year: z.string(),
     listTitle: z.string(),
-    subtitle: z.string(),
-    previewFocus: z.string(),
-    previewBg: z.string(),
-    previewFg: z.string(),
+    summary: z.string(),
+    thumb: z.string(),
+    thumbAlt: z.string(),
     published: z.boolean(),
-    previewImage: z.string().optional(),
     image: z.string().optional(),
     imageAlt: z.string().optional(),
     imageCaption: z.string().optional(),
-    headline: z.string().optional(),
-    dek: z.string().optional(),
-    description: z.string().optional(),
+    kicker: z.string().optional(),
+    headline: z.string(),
+    dek: z.string(),
+    description: z.string(),
+    facts: z.array(z.object({ label: z.string(), value: z.string() })).optional(),
+    playbook: z.object({ coverTitle: z.string(), title: z.string(), body: z.string(), href: z.string() }).optional(),
+    next: z.object({ label: z.string(), href: z.string() }).optional(),
     ctaTitle: z.string().optional(),
     ctaLabel: z.string().optional(),
     ctaHref: z.string().optional(),
   }),
 });
 
+const library = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/library' }),
+  schema: z.object({
+    order: z.number().int().positive(),
+    category: z.enum(['workflow-ai', 'riset']),
+    meta: z.string(),
+    title: z.string(),
+    summary: z.string(),
+    badge: z.string(),
+    thumb: z.string(),
+    thumbAlt: z.string(),
+    // Tanpa href, item tampil di daftar tetapi belum bisa dibuka.
+    href: z.string().optional(),
+  }),
+});
+
 const explorations = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/explorations' }),
   schema: z.object({
-    order: z.number().int().positive(),
     published: z.boolean(),
-    listTitle: z.string(),
-    listMeta: z.string(),
     title: z.string(),
     description: z.string(),
     dek: z.string(),
@@ -49,4 +64,4 @@ const explorations = defineCollection({
   }),
 });
 
-export const collections = { work, explorations };
+export const collections = { work, library, explorations };

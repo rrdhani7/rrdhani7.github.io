@@ -3,12 +3,10 @@ order: 2
 company: HappyFresh
 year: '2021'
 listTitle: API testing at HappyFresh
-subtitle: API testing
-previewFocus: Grocery delivery · API testing
-previewBg: '#e8efe6'
-previewFg: '#2b4539'
+summary: Mengembangkan API testing untuk produk grocery delivery.
+thumb: assets/api-testing.png
+thumbAlt: Diagram API testing dari test script ke API
 published: true
-previewImage: assets/api-testing-thumb.svg
 image: assets/api-testing.svg
 imageAlt: 'Diagram API testing: test script mengirim request ke API, menerima response, lalu memeriksa status, skema, dan data'
 imageCaption: Alur API testing otomatis, disederhanakan.

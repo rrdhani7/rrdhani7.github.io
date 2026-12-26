@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import DetailLayout from '../../layouts/DetailLayout.astro';
-import { sitePath } from '../../lib/site';
+import { linkedinUrl, sitePath } from '../../lib/site';
 
 export async function getStaticPaths() {
   const entries = await getCollection('work', ({ data }) => data.published);
@@ -9,28 +9,51 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
+const { data } = entry;
 const { Content } = await render(entry);
 ---
 
 <DetailLayout
-  title={entry.data.listTitle}
-  description={entry.data.description ?? entry.data.dek ?? entry.data.listTitle}
+  title={data.listTitle}
+  description={data.description}
   backLabel="Work"
   backHref="index.html?section=work"
-  kicker={`WORK / ${entry.data.company.toUpperCase()}${entry.data.year ? ` · ${entry.data.year}` : ''}`}
-  headline={entry.data.headline ?? entry.data.listTitle}
-  dek={entry.data.dek ?? entry.data.subtitle}
-  ctaTitle={entry.data.ctaTitle ?? 'Baca selanjutnya'}
-  ctaLabel={entry.data.ctaLabel ?? 'Lihat profil & kontak ↗'}
-  ctaHref={entry.data.ctaHref ?? 'index.html?section=about'}
-  footerHref={entry.id === 'tokopedia-marketplace' ? 'index.html?section=work' : 'index.html?section=about'}
-  footerLabel={entry.id === 'tokopedia-marketplace' ? 'Kembali ke Work ↗' : 'Profil & kontak ↗'}
+  kicker={data.kicker ?? `Work · ${data.company} · ${data.year}`}
+  headline={data.headline}
+  dek={data.dek}
+  facts={data.facts}
+  ctaTitle={data.ctaTitle}
+  ctaLabel={data.ctaLabel}
+  ctaHref={data.ctaHref}
 >
-  {entry.data.image && (
+  {data.image && (
     <figure class="detail-figure">
-      <img src={sitePath(entry.data.image)} alt={entry.data.imageAlt ?? ''} width="608" height="300" />
-      {entry.data.imageCaption && <figcaption>{entry.data.imageCaption}</figcaption>}
+      <img src={sitePath(data.image)} alt={data.imageAlt ?? ''} width="608" height="300" />
+      {data.imageCaption && <figcaption>{data.imageCaption}</figcaption>}
     </figure>
   )}
   <Content />
+  <Fragment slot="after">
+    {data.playbook && (
+      <a class="playbook" href={sitePath(data.playbook.href)}>
+        <span class="playbook-cover" aria-hidden="true"><span>PDF</span><span>{data.playbook.coverTitle}</span></span>
+        <span class="playbook-copy">
+          <span class="playbook-tag">Playbook tersedia</span>
+          <span class="playbook-title">{data.playbook.title}</span>
+          <span class="playbook-body">{data.playbook.body}</span>
+          <span class="playbook-more">Lihat report&nbsp;<span aria-hidden="true">→</span></span>
+        </span>
+      </a>
+      <div class="talk">
+        <span>Mau diskusi penerapannya langsung?</span>
+        <a href={linkedinUrl} target="_blank" rel="noreferrer">Jadwalkan obrolan 30 menit&nbsp;<span aria-hidden="true">↗</span></a>
+      </div>
+    )}
+    {data.next && (
+      <a class="next-case" href={sitePath(data.next.href)}>
+        <span>Studi kasus berikutnya</span>
+        <strong>{data.next.label}&nbsp;<span aria-hidden="true">→</span></strong>
+      </a>
+    )}
+  </Fragment>
 </DetailLayout>

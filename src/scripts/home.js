@@ -1,64 +1,44 @@
-const sectionNames = ["work", "explorations", "about"];
-const tabs = [...document.querySelectorAll("[data-section]")];
-const panels = [...document.querySelectorAll("[data-panel]")];
+import "./pending.js";
 
-function showSection(name, updateUrl = true) {
-  const selected = sectionNames.includes(name) ? name : "work";
+const portfolio = document.querySelector("#portofolio");
+const panels = [...document.querySelectorAll("[data-panel]")];
+const links = [...document.querySelectorAll("[data-section]")];
+const tabs = links.filter((link) => portfolio.contains(link));
+
+function sectionFromUrl() {
+  const name = new URLSearchParams(location.search).get("section");
+  if (name === "explorations") return "library"; // tautan lama
+  return panels.some((panel) => panel.dataset.panel === name) ? name : null;
+}
+
+function showSection(name) {
   for (const tab of tabs) {
-    const active = tab.dataset.section === selected;
-    tab.classList.toggle("is-active", active);
-    if (active) tab.setAttribute("aria-current", "page");
+    if (tab.dataset.section === name) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
   }
-  for (const panel of panels) panel.hidden = panel.dataset.panel !== selected;
-  if (updateUrl) {
-    const url = new URL(location.href);
-    if (selected === "work") url.searchParams.delete("section");
-    else url.searchParams.set("section", selected);
-    history.pushState({ section: selected }, "", url);
-  }
-  window.scrollTo({ top: 0, behavior: "instant" });
+  for (const panel of panels) panel.hidden = panel.dataset.panel !== name;
 }
 
-tabs.forEach((tab) => tab.addEventListener("click", (event) => {
+links.forEach((link) => link.addEventListener("click", (event) => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
   event.preventDefault();
-  showSection(tab.dataset.section);
+  const name = link.dataset.section;
+  const url = new URL(location.href);
+  url.searchParams.set("section", name);
+  if (url.href !== location.href) history.pushState(null, "", url);
+  showSection(name);
+  if (!tabs.includes(link)) portfolio.scrollIntoView();
 }));
-window.addEventListener("popstate", () => showSection(new URLSearchParams(location.search).get("section"), false));
-showSection(new URLSearchParams(location.search).get("section"), false);
+window.addEventListener("popstate", () => showSection(sectionFromUrl() ?? "library"));
 
-const preview = document.querySelector(".hover-preview");
-const list = document.querySelector(".work-list");
+const initial = sectionFromUrl();
+showSection(initial ?? "library");
+if (initial) portfolio.scrollIntoView({ behavior: "instant" });
 
-function showPreview(item) {
-  if (!preview) return;
-  const rect = item.getBoundingClientRect();
-  const y = Math.max(96, Math.min(window.innerHeight - 224, rect.top - 190));
-  preview.style.setProperty("--preview-y", `${y}px`);
-  preview.style.setProperty("--preview-bg", item.dataset.previewBg);
-  preview.style.setProperty("--preview-fg", item.dataset.previewFg);
-  preview.querySelector(".preview-company").textContent = item.dataset.previewCompany;
-  preview.querySelector(".preview-focus").textContent = item.dataset.previewFocus;
-  const image = preview.querySelector(".preview-image");
-  if (item.dataset.previewImage) {
-    if (image.getAttribute("src") !== item.dataset.previewImage) image.src = item.dataset.previewImage;
-    image.hidden = false;
-  } else {
-    image.hidden = true;
-  }
-  preview.hidden = false;
-  requestAnimationFrame(() => preview.classList.add("is-visible"));
-}
-function hidePreview() {
-  if (!preview) return;
-  preview.classList.remove("is-visible");
-  window.setTimeout(() => { if (!preview.classList.contains("is-visible")) preview.hidden = true; }, 250);
-}
-list?.querySelectorAll("[data-preview-company]").forEach((item) => {
-  item.addEventListener("mouseenter", () => showPreview(item));
-  item.addEventListener("focus", () => showPreview(item));
-  item.addEventListener("click", () => showPreview(item));
-});
-list?.addEventListener("mouseleave", hidePreview);
-list?.addEventListener("focusout", (event) => { if (!list.contains(event.relatedTarget)) hidePreview(); });
-window.addEventListener("scroll", hidePreview, { passive: true });
+const filters = [...document.querySelectorAll("[data-filter]")];
+filters.forEach((button) => button.addEventListener("click", () => {
+  for (const other of filters) other.setAttribute("aria-pressed", String(other === button));
+  document.querySelectorAll("[data-category]").forEach((entry) => {
+    entry.hidden = button.dataset.filter !== "all" && entry.dataset.category !== button.dataset.filter;
+  });
+}));
