@@ -4,8 +4,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import EntryList from '../components/EntryList.astro';
 import AboutPanel from '../components/AboutPanel.astro';
-import Testimonial from '../components/Testimonial.astro';
-import EmailSignup from '../components/EmailSignup.astro';
 
 const library = (await getCollection('library')).sort((a, b) => a.data.order - b.data.order);
 const reports = (await getCollection('reports')).sort((a, b) => a.data.order - b.data.order);
@@ -23,7 +21,6 @@ const reports = (await getCollection('reports')).sort((a, b) => a.data.order - b
     <EntryList section="reports" label="Reports" entries={reports} emptyTitle="Belum ada report" emptyBody="Report pertama sedang disiapkan." />
     <AboutPanel />
   </main>
-  <Testimonial />
-  <EmailSignup />
+  {/* Testimonial dan EmailSignup disembunyikan sampai isinya siap. Komponennya ada di src/components. */}
   <script>import '../scripts/home.js';</script>
 </BaseLayout>
