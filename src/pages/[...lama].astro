@@ -1,0 +1,30 @@
+---
+import { sitePath } from '../lib/site';
+
+// Alamat halaman yang sudah dihapus, supaya tautan yang terlanjur dibagikan tidak mati.
+export function getStaticPaths() {
+  return [
+    'work/populix-research-products',
+    'work/happyfresh-delivery-experience',
+    'work/sorabel-commerce-journeys',
+    'work/tokopedia-marketplace',
+    'work/verint-enterprise-products',
+    'library/claude-qa-workflow',
+    'explorations/claude-qa-workflow',
+    'notes/claude-qa-workflow',
+  ].map((lama) => ({ params: { lama } }));
+}
+
+const target = sitePath('index.html?section=library');
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <title>Rahmat Ramadhani</title>
+  </head>
+  <body><a href={target}>Buka Library</a></body>
+</html>

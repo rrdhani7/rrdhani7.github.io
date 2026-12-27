@@ -1,0 +1,36 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import EntryRow from './EntryRow.astro';
+import { linkedinUrl } from '../lib/site';
+
+interface Props {
+  section: 'library' | 'reports';
+  label: string;
+  entries: (CollectionEntry<'library'> | CollectionEntry<'reports'>)[];
+  emptyTitle: string;
+  emptyBody: string;
+}
+
+const { section, label, entries, emptyTitle, emptyBody } = Astro.props;
+---
+
+<section data-panel={section} aria-label={label} hidden={section !== 'library'}>
+  {entries.map((entry) => (
+    <EntryRow
+      href={`${section}/${entry.id}.html`}
+      thumb={entry.data.thumb}
+      thumbAlt={entry.data.thumbAlt}
+      meta={entry.data.meta}
+      title={entry.data.title}
+      summary={entry.data.summary}
+      badge={entry.collection === 'reports' ? entry.data.price ?? 'Gratis' : entry.data.report && 'Report tersedia'}
+    />
+  ))}
+  {entries.length === 0 && (
+    <div class="empty">
+      <h2>{emptyTitle}</h2>
+      <p>{emptyBody}</p>
+      <a class="text-link" href={linkedinUrl} target="_blank" rel="noreferrer">Ikuti saya di LinkedIn&nbsp;<span aria-hidden="true">↗</span></a>
+    </div>
+  )}
+</section>

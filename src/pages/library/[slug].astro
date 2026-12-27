@@ -1,0 +1,57 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import DetailLayout from '../../layouts/DetailLayout.astro';
+import { linkedinUrl, sitePath } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('library');
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const report = data.report ? await getEntry('reports', data.report) : undefined;
+if (data.report && !report) throw new Error(`Report "${data.report}" di library/${entry.id}.md tidak ditemukan`);
+---
+
+<DetailLayout
+  title={data.title}
+  description={data.description}
+  backLabel="Library"
+  backHref="index.html?section=library"
+  kicker={data.meta}
+  headline={data.title}
+  dek={data.dek}
+>
+  {data.image && (
+    <figure class="detail-figure">
+      <img src={sitePath(data.image)} alt={data.imageAlt ?? ''} />
+      {data.imageCaption && <figcaption>{data.imageCaption}</figcaption>}
+    </figure>
+  )}
+  <Content />
+  <Fragment slot="after">
+    {report && (
+      <a class="playbook" href={sitePath(`reports/${report.id}.html`)}>
+        <span class="playbook-cover" aria-hidden="true"><span>PDF</span><span>{report.data.title}</span></span>
+        <span class="playbook-copy">
+          <span class="playbook-tag">Report tersedia</span>
+          <span class="playbook-title">{report.data.title}</span>
+          <span class="playbook-body">{report.data.summary}</span>
+          <span class="playbook-more">Lihat report&nbsp;<span aria-hidden="true">→</span></span>
+        </span>
+      </a>
+    )}
+    <div class="talk">
+      <span>Mau diskusi penerapannya langsung?</span>
+      <a href={linkedinUrl} target="_blank" rel="noreferrer">Jadwalkan obrolan 30 menit&nbsp;<span aria-hidden="true">↗</span></a>
+    </div>
+  </Fragment>
+  <Fragment slot="footer">
+    <div class="detail-source">
+      <button type="button" data-share-linkedin>Bagikan di LinkedIn ↗</button>
+    </div>
+  </Fragment>
+  <script>import '../../scripts/share.js';</script>
+</DetailLayout>

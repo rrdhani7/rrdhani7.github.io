@@ -2,14 +2,13 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
-import LibraryList from '../components/LibraryList.astro';
-import WorkList from '../components/WorkList.astro';
+import EntryList from '../components/EntryList.astro';
 import AboutPanel from '../components/AboutPanel.astro';
 import Testimonial from '../components/Testimonial.astro';
 import EmailSignup from '../components/EmailSignup.astro';
 
 const library = (await getCollection('library')).sort((a, b) => a.data.order - b.data.order);
-const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const reports = (await getCollection('reports')).sort((a, b) => a.data.order - b.data.order);
 ---
 
 <BaseLayout title="Rahmat Ramadhani · QA Engineer" description="Rahmat Ramadhani membantu tim QA memakai AI tanpa kehilangan ketelitian, dengan workflow AI berbasis ground truth.">
@@ -17,11 +16,11 @@ const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.
   <main class="wrap portfolio" id="portofolio">
     <nav class="tabs" aria-label="Bagian portofolio">
       <a href="?section=library" data-section="library" aria-current="page">Library</a>
-      <a href="?section=work" data-section="work">Work</a>
+      <a href="?section=reports" data-section="reports">Reports</a>
       <a href="?section=about" data-section="about">About</a>
     </nav>
-    <LibraryList entries={library} />
-    <WorkList entries={work} />
+    <EntryList section="library" label="Library" entries={library} emptyTitle="Belum ada tulisan" emptyBody="Tulisan pertama sedang disiapkan." />
+    <EntryList section="reports" label="Reports" entries={reports} emptyTitle="Belum ada report" emptyBody="Report pertama sedang disiapkan." />
     <AboutPanel />
   </main>
   <Testimonial />

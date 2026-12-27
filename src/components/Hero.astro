@@ -2,10 +2,10 @@
 import { linkedinUrl, sitePath } from '../lib/site';
 
 const stats = [
-  { value: '10+', label: 'Tahun di QA, dari enterprise sampai startup', href: 'index.html?section=work', section: 'work' },
-  { value: '5', label: 'Perusahaan: marketplace, grocery, e-commerce, riset pasar', href: 'index.html?section=work', section: 'work' },
-  { value: '#2', label: 'Verint Innovation Week 2016 lewat riset parallel testing', href: 'work/verint-enterprise-products.html' },
-  { value: 'Jutaan', label: 'Traffic flash sale pertama Tokopedia yang ikut saya uji', href: 'work/tokopedia-marketplace.html' },
+  { value: '10+', label: 'Tahun di QA, dari enterprise sampai startup' },
+  { value: '5', label: 'Perusahaan: marketplace, grocery, e-commerce, riset pasar' },
+  { value: '#2', label: 'Verint Innovation Week 2016 lewat riset parallel testing' },
+  { value: 'Jutaan', label: 'Traffic flash sale pertama Tokopedia yang ikut saya uji' },
 ];
 ---
 
@@ -16,7 +16,7 @@ const stats = [
     <p class="hero-dek">Workflow AI berbasis ground truth dari 10 tahun menguji produk di marketplace, grocery delivery, dan riset pasar. Test case yang cepat dibuat sekaligus bisa dipercaya.</p>
     <div class="actions">
       <a class="button" href={linkedinUrl} target="_blank" rel="noreferrer">Jadwalkan obrolan 30 menit&nbsp;<span aria-hidden="true">↗</span></a>
-      <a class="text-link" href={sitePath('index.html?section=work')} data-section="work">Lihat studi kasus</a>
+      <a class="text-link" href={sitePath('index.html?section=about')} data-section="about">Tentang saya</a>
     </div>
   </div>
   <img class="hero-photo" src={sitePath('assets/portrait-halftone.jpg')} alt="Potret Rahmat Ramadhani bergaya halftone titik navy" width="760" height="760" />
@@ -25,11 +25,10 @@ const stats = [
 <section class="stats" aria-label="Bukti pengalaman">
   <div class="wrap">
     {stats.map((stat) => (
-      <a class="stat" href={sitePath(stat.href)} data-section={stat.section}>
+      <div class="stat">
         <span class="stat-value">{stat.value}</span>
         <span class="stat-label">{stat.label}</span>
-        <span class="stat-more">Lihat detail&nbsp;<span aria-hidden="true">→</span></span>
-      </a>
+      </div>
     ))}
   </div>
 </section>
