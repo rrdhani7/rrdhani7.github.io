@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-label="Ilustrasi riset: dokumen dengan grafik batang">
-<rect width="240" height="160" fill="#f5f7fa"/>
-<rect x="70" y="26" width="100" height="112" rx="8" fill="#fff" stroke="#e8ecf2" stroke-width="1.4"></rect>
-<path d="M86 48h52M86 60h36" stroke="#e3e8f0" stroke-width="6" stroke-linecap="round" fill="none"></path>
-<rect x="88" y="98" width="12" height="24" rx="2" fill="#99f6e4"></rect>
-<rect x="108" y="86" width="12" height="36" rx="2" fill="#14b8a6"></rect>
-<rect x="128" y="76" width="12" height="46" rx="2" fill="#0b2e5c"></rect>
-</svg>

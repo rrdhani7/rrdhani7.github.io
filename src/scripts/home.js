@@ -7,7 +7,7 @@ const tabs = links.filter((link) => portfolio.contains(link));
 
 function sectionFromUrl() {
   const name = new URLSearchParams(location.search).get("section");
-  if (name === "explorations") return "library"; // tautan lama
+  if (name === "explorations" || name === "work") return "library"; // tautan lama
   return panels.some((panel) => panel.dataset.panel === name) ? name : null;
 }
 
@@ -34,11 +34,3 @@ window.addEventListener("popstate", () => showSection(sectionFromUrl() ?? "libra
 const initial = sectionFromUrl();
 showSection(initial ?? "library");
 if (initial) portfolio.scrollIntoView({ behavior: "instant" });
-
-const filters = [...document.querySelectorAll("[data-filter]")];
-filters.forEach((button) => button.addEventListener("click", () => {
-  for (const other of filters) other.setAttribute("aria-pressed", String(other === button));
-  document.querySelectorAll("[data-category]").forEach((entry) => {
-    entry.hidden = button.dataset.filter !== "all" && entry.dataset.category !== button.dataset.filter;
-  });
-}));

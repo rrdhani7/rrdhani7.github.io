@@ -1,0 +1,61 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ReportCover from '../../components/ReportCover.astro';
+import ReportPreview from '../../components/ReportPreview.astro';
+import SampleForm from '../../components/SampleForm.astro';
+import { sitePath } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('reports');
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const article = data.article ? await getEntry('library', data.article) : undefined;
+if (data.article && !article) throw new Error(`Tulisan "${data.article}" di reports/${entry.id}.md tidak ditemukan`);
+---
+
+<BaseLayout title={`${data.title} · Rahmat Ramadhani`} description={data.description}>
+  <main>
+    <div class="wrap report-top">
+      <a class="back-link" href={sitePath('index.html?section=reports')}><span aria-hidden="true">←</span>&nbsp;Reports</a>
+      <header class="report-header">
+        <div class="report-cover"><ReportCover title={data.title} /></div>
+        <div>
+          <p class="eyebrow">{data.meta}</p>
+          <h1>{data.title}</h1>
+          <p class="report-dek">{data.dek}</p>
+          <p class="report-meta">{data.pages} halaman · PDF</p>
+          <div class="actions">
+            {data.price
+              ? <><button class="button" type="button" data-pending-buy>Beli PDF · {data.price}</button><a class="text-link" href="#sampel">Unduh sampel gratis</a></>
+              : <a class="button" href="#sampel">Unduh gratis</a>}
+          </div>
+          <p class="form-status" role="status" data-buy-status></p>
+          {article && <a class="case-link" href={sitePath(`library/${article.id}.html`)}>Baca ceritanya di Library&nbsp;<span aria-hidden="true">→</span></a>}
+        </div>
+      </header>
+    </div>
+    {data.previews.length > 0 && <ReportPreview pages={data.previews} />}
+    <div class="wrap report-bottom">
+      <div class="report-columns">
+        <section>
+          <h2>Isi report</h2>
+          <ol class="chapters">{data.chapters.map((chapter) => <li>{chapter}</li>)}</ol>
+        </section>
+        <section>
+          <h2>Cocok untuk</h2>
+          <ul class="audience">{data.audience.map((item) => <li>{item}</li>)}</ul>
+          <div class="author">
+            <img src={sitePath('assets/portrait-halftone.jpg')} alt="Potret Rahmat Ramadhani bergaya halftone" width="52" height="52" />
+            <span><strong>Rahmat Ramadhani</strong><span>QA Engineer, 10+ tahun di Tokopedia, HappyFresh, Verint, dan Populix.</span></span>
+          </div>
+        </section>
+      </div>
+      <SampleForm free={!data.price} />
+    </div>
+  </main>
+  <script>import '../../scripts/pending.js';</script>
+</BaseLayout>

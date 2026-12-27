@@ -1,10 +1,14 @@
 ---
+interface Props {
+  free: boolean;
+}
+
+const label = Astro.props.free ? 'Unduh report gratis' : 'Unduh sampel gratis';
 const professions = ['QA Engineer', 'QA Lead atau Manager', 'Software Engineer', 'Product Manager', 'Engineering Manager', 'Lainnya'];
 ---
 
-<section class="form-card" id="sampel" aria-label="Unduh sampel">
-  <p class="form-tag">GRATIS</p>
-  <h2>Unduh 6 halaman sampel</h2>
+<section class="form-card" id="sampel" aria-label={label}>
+  <h2>{label}</h2>
   <p class="form-dek">Isi data singkat di bawah, link unduhan dikirim ke email kamu.</p>
   <form class="sample-form" method="post" data-pending-form>
     <div class="field-grid">
@@ -29,7 +33,7 @@ const professions = ['QA Engineer', 'QA Lead atau Manager', 'Software Engineer',
       </div>
     </div>
     <label class="checkbox"><input name="langganan" type="checkbox" />Kirimi saya kabar report dan tulisan baru. Bisa berhenti kapan saja.</label>
-    <button class="button" type="submit">Unduh sampel gratis</button>
+    <button class="button" type="submit">{label}</button>
     <p class="form-status" role="status"></p>
     <p class="form-note">Data hanya dipakai untuk mengirim report, tidak dibagikan ke pihak lain.</p>
   </form>
