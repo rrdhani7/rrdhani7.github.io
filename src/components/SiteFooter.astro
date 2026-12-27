@@ -7,7 +7,7 @@ import { contactEmail, linkedinUrl } from '../lib/site';
     <span>Rahmat Ramadhani · QA, automation, dan AI</span>
     <span class="footer-links">
       <a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn</a>
-      <a href={`mailto:${contactEmail}`}>Email</a>
+      {contactEmail && <a href={`mailto:${contactEmail}`}>Email</a>}
     </span>
   </div>
 </footer>

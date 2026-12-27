@@ -7,4 +7,5 @@ export function sitePath(path: string): string {
 }
 
 export const linkedinUrl = 'https://www.linkedin.com/in/rrdhani/';
-export const contactEmail = '[EMAIL]';
+// Kosong = link Email di footer disembunyikan.
+export const contactEmail = '';
