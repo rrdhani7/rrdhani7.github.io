@@ -7,13 +7,16 @@ const root = resolve(import.meta.dirname, '..');
 const output = resolve(root, 'dist');
 const read = (page) => readFileSync(resolve(output, page), 'utf8');
 const pages = readdirSync(output, { recursive: true }).filter((name) => name.endsWith('.html'));
+// Sama dengan astro.config.mjs. Di deploy, situs tayang di bawah BASE_PATH dari Pages, jadi tautan harus di bawahnya juga.
+const base = process.env.BASE_PATH?.replace(/\/$/, '') ?? '';
 
 for (const page of pages) {
-  const pageUrl = `http://localhost/${page}`;
+  const pageUrl = `http://localhost${base}/${page}`;
   for (const [, attribute, value] of read(page).matchAll(/\b(href|src)="([^"]+)"/g)) {
     const url = new URL(value.replaceAll('&amp;', '&'), pageUrl);
     if (url.origin !== 'http://localhost') continue;
-    const localFile = resolve(output, `.${url.pathname}`);
+    assert.ok(url.pathname.startsWith(`${base}/`), `${page}: ${attribute} ${value} di luar BASE_PATH ${base}`);
+    const localFile = resolve(output, `.${url.pathname.slice(base.length)}`);
     assert.ok(existsSync(localFile), `${page}: broken ${attribute} ${value}`);
   }
 }

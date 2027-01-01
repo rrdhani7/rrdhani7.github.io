@@ -35,6 +35,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Tes gagal = job berhenti sebelum upload, deploy tidak jalan, situs lama tetap tayang.
+      - name: Check types
+        run: pnpm check
+
+      - name: Test report entries
+        run: pnpm test:reports
+
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@v5
@@ -44,6 +51,12 @@ jobs:
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
           SITE_URL: ${{ steps.pages.outputs.origin }}
+
+      # Smoke test terhadap hasil build yang akan di-upload, bukan build ulang.
+      - name: Smoke test site
+        run: node tests/site-smoke.mjs
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
