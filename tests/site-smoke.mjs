@@ -58,15 +58,29 @@ for (const page of pages) {
 const textOf = (html) => html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ')
   .replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')
   .replace(/\s+/g, ' ').trim();
-const reportSlugs = readdirSync(resolve(root, 'src/content/reports'))
-  .filter((name) => name.endsWith('.md') && !name.startsWith('_'))
-  .map((name) => name.slice(0, -3));
-for (const slug of reportSlugs) {
-  const front = readFileSync(resolve(root, 'src/content/reports', `${slug}.md`), 'utf8').match(/^---\n([\s\S]*?)\n---/)[1];
-  const field = (key) => front.match(new RegExp(`^${key}:\\s*(.+)$`, 'm'))?.[1].trim().replace(/^(["'])(.*)\1$/, '$2');
-  const title = field('title');
+// Aturan alamat PRD baris 8 poin 5: dari judul. Ditulis ulang di sini (bukan diimpor dari src) supaya tes tidak ikut salah kalau kodenya salah.
+const slugOf = (title) => title.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const unquote = (value) => value?.trim().replace(/^(["'])(.*)\1$/, '$2');
+const frontOf = (section, file) => readFileSync(resolve(root, 'src/content', section, `${file}.md`), 'utf8').match(/^---\n([\s\S]*?)\n---/)[1];
+const fieldOf = (front, key) => unquote(front.match(new RegExp(`^${key}:\\s*(.+)$`, 'm'))?.[1]);
+const markdownFiles = (section) => readdirSync(resolve(root, 'src/content', section)).filter((name) => name.endsWith('.md') && !name.startsWith('_')).map((name) => name.slice(0, -3));
+
+const supportText = 'Gratis. Kamu juga bisa kasih dukungan seikhlasnya kalau menurutmu report ini bermanfaat.';
+const reports = markdownFiles('reports').map((file) => {
+  const front = frontOf('reports', file);
+  return { file, front, title: fieldOf(front, 'title'), slug: slugOf(fieldOf(front, 'title')) };
+});
+const libraryFiles = markdownFiles('library');
+const badgesOf = (html) => [...html.matchAll(/class="entry-badge">([^<]*)</g)].map(([, badge]) => badge);
+
+for (const { file, front, title, slug } of reports) {
+  const field = (key) => fieldOf(front, key);
+  const access = field('access');
   const price = field('price');
-  const where = `reports/${slug}`;
+  const where = `reports/${file} (${slug})`;
+  assert.ok(['free', 'voluntary', 'paid'].includes(access), `${where}: access harus free, voluntary, atau paid (PRD baris 8 poin 2)`);
+  assert.ok(existsSync(resolve(output, `reports/${slug}.html`)), `${where}: alamat halaman tidak dari judul (PRD baris 8 poin 5)`);
+  assert.ok(!existsSync(resolve(output, `reports/${file}.html`)) || file === slug, `${where}: halaman juga dibuat dengan nama file`);
   const html = read(`reports/${slug}.html`);
   const text = textOf(html);
 
@@ -75,28 +89,34 @@ for (const slug of reportSlugs) {
   assert.ok(text.includes(`${field('pages')} halaman`), `${where}: jumlah halaman tidak tampil`);
   for (const heading of ['Isi report', 'Cocok untuk', 'Rahmat Ramadhani']) assert.ok(text.includes(heading), `${where}: tidak ada "${heading}"`);
 
-  // Aksi utama: satu jalur "Download PDF" langsung ke produk Lynk.id, tanpa form data pembaca.
+  // Aksi utama: satu jalur "Download PDF" langsung ke produk Lynk.id report itu (nilai lynkUrl di entri), tanpa form data pembaca.
+  // Tab sama atau tab baru belum diputuskan Juragan, jadi target tidak dicek.
   const downloads = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].filter(([, , inner]) => textOf(inner) === 'Download PDF');
   assert.ok(downloads.length > 0, `${where}: tidak ada tautan "Download PDF"`);
   for (const [, attributes] of downloads) {
-    const href = attributes.match(/\bhref="([^"]+)"/)?.[1] ?? '';
+    const href = (attributes.match(/\bhref="([^"]+)"/)?.[1] ?? '').replaceAll('&amp;', '&');
     const url = URL.canParse(href) ? new URL(href) : undefined;
-    assert.ok(url?.protocol === 'https:' && (url.hostname === 'lynk.id' || url.hostname.endsWith('.lynk.id')), `${where}: "Download PDF" tidak ke Lynk.id (${href})`);
+    assert.ok(url?.protocol === 'https:' && url.hostname === 'lynk.id', `${where}: "Download PDF" tidak ke Lynk.id (${href})`);
+    assert.equal(href, field('lynkUrl'), `${where}: "Download PDF" bukan produk Lynk.id dari entri`);
   }
   assert.ok(!/<(form|input|select|textarea)\b/i.test(html), `${where}: ada form atau input di halaman report`);
-  assert.ok(!/Beli PDF|Pembelian belum dibuka|Unduh (gratis|sampel|report)/i.test(text), `${where}: teks aksi lama masih tampil`);
+  assert.ok(!/Beli PDF|Pembelian belum dibuka|Unduh (gratis|sampel|report)|\bBeli\b|bayar sukarela/i.test(text), `${where}: teks aksi lama atau kata terlarang masih tampil`);
 
-  // Harga: report berbayar menampilkan harga; report gratis atau sukarela tanpa harga tetap dan tanpa tautan sampel.
-  if (price) assert.ok(text.includes(price), `${where}: harga ${price} tidak tampil`);
-  else {
-    assert.ok(!/\bRp\s?[\d.[]/.test(text), `${where}: report gratis menampilkan harga`);
-    assert.ok(!/sampel/i.test(text), `${where}: report gratis menampilkan sampel`);
+  // Teks dukungan persis, hanya untuk report sukarela. Harga hanya untuk report berbayar.
+  assert.equal(text.includes(supportText), access === 'voluntary', `${where}: teks dukungan harus tampil persis di report sukarela saja`);
+  const badge = badgesOf(home.match(new RegExp(`<a\\b[^>]*href="[^"]*reports/${slug}\\.html"[^>]*>[\\s\\S]*?</a>`))?.[0] ?? '');
+  assert.deepEqual(badge, [access === 'paid' ? price : 'Gratis'], `${where}: label di daftar salah`);
+  if (access === 'paid') {
+    assert.ok(price, `${where}: report berbayar tanpa price`);
+    assert.ok(text.includes(price), `${where}: harga ${price} tidak tampil`);
+  } else {
+    assert.ok(!/\bRp\s?[\d.[]/.test(text), `${where}: report tanpa harga tetap menampilkan harga`);
+    assert.ok(!/sampel/i.test(text), `${where}: report gratis atau sukarela menampilkan sampel`);
   }
 
-  // Daftar di home: label akses, dan gambar daftar terpisah dari cover PDF (preview pertama).
+  // Daftar di home: judul utuh, dan gambar daftar terpisah dari cover PDF (preview pertama).
   const entry = home.match(new RegExp(`<a\\b[^>]*href="[^"]*reports/${slug}\\.html"[^>]*>([\\s\\S]*?)</a>`))?.[1] ?? '';
   assert.ok(textOf(entry).includes(title), `${where}: judul tidak utuh di daftar`);
-  assert.ok(textOf(entry).includes(price ?? 'Gratis'), `${where}: daftar harus menampilkan ${price ?? '"Gratis"'}`);
   const previewImages = [...front.matchAll(/^\s+- image:\s*(\S+)/gm)].map(([, image]) => image);
   assert.ok(!previewImages.includes(field('thumb')), `${where}: gambar daftar sama dengan gambar preview`);
 
@@ -105,13 +125,28 @@ for (const slug of reportSlugs) {
   assert.ok(figures.length >= 4 && figures.length <= 5, `${where}: preview ${figures.length} gambar, harus 4 sampai 5 (cover + 3 sampai 4 halaman)`);
   for (const figure of figures) assert.ok(textOf(figure.match(/<figcaption\b[\s\S]*?<\/figcaption>/)?.[0] ?? ''), `${where}: preview tanpa caption`);
 
+  // Jalur kontak dan catatan data (PRD baris 6): ada di tiap halaman report.
+  assert.ok(/Lynk\.id[^.]*(pembayaran|bayar)|diproses oleh Lynk\.id/i.test(text), `${where}: catatan bahwa Lynk.id memproses data tidak ada`);
+  assert.ok(/linkedin\.com|mailto:/.test(html.match(/id="bantuan"[\s\S]*?<\/section>/)?.[0] ?? ''), `${where}: jalur kontak tidak ada di halaman report`);
+
   // Bahasa situs dan report: "saya" dan "automation test".
   assert.ok(!/\baku\b/i.test(text), `${where}: pakai "saya", bukan "aku"`);
   assert.ok(!/test automation/i.test(text), `${where}: pakai "automation test", bukan "test automation"`);
 
-  // Tautan ke tulisan Library hanya kalau tulisannya ada (halaman report gagal build kalau tidak ada).
+  // T030, report ke Library (PRD baris 7): tautan hanya kalau tulisannya ada. Tulisan yang tidak ada tidak boleh menggagalkan build atau tampil sebagai tautan.
   const article = field('article');
-  if (article) assert.ok(html.includes(`library/${article}.html`), `${where}: tidak ada tautan ke tulisan Library ${article}`);
+  if (article) assert.equal(html.includes(`library/${article}.html`), libraryFiles.includes(article), `${where}: tautan ke tulisan "${article}" tidak sesuai ada atau tidaknya tulisan itu`);
+}
+
+// T030, Library ke report: kartu dan halaman tulisan menampilkan report hanya kalau report itu ada. `report:` menunjuk nama file report.
+for (const file of libraryFiles) {
+  const target = fieldOf(frontOf('library', file), 'report');
+  const found = target ? reports.find((report) => report.file === target) : undefined;
+  const card = home.match(new RegExp(`<a\\b[^>]*href="[^"]*library/${file}\\.html"[^>]*>[\\s\\S]*?</a>`))?.[0] ?? '';
+  const detail = read(`library/${file}.html`);
+  assert.equal(badgesOf(card).includes('Report tersedia'), Boolean(found), `library/${file}: label "Report tersedia" di daftar tidak sesuai ada atau tidaknya report "${target}"`);
+  assert.equal(/class="playbook"/.test(detail), Boolean(found), `library/${file}: kartu report di halaman tulisan tidak sesuai ada atau tidaknya report "${target}"`);
+  if (found) assert.ok(detail.includes(`reports/${found.slug}.html`), `library/${file}: tautan ke report ${found.slug} tidak ada`);
 }
 
 console.log('Site build and navigation checks passed.');
