@@ -23,7 +23,7 @@ const { section, label, entries, emptyTitle, emptyBody } = Astro.props;
       meta={entry.data.meta}
       title={entry.data.title}
       summary={entry.data.summary}
-      badge={entry.collection === 'reports' ? entry.data.price ?? 'Gratis' : entry.data.report && 'Report tersedia'}
+      badge={entry.collection === 'reports' ? (entry.data.access === 'paid' ? entry.data.price : 'Gratis') : entry.data.report && 'Report tersedia'}
     />
   ))}
   {entries.length === 0 && (

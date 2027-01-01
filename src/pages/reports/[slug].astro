@@ -1,10 +1,10 @@
 ---
-import { getCollection, getEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ReportCover from '../../components/ReportCover.astro';
 import ReportPreview from '../../components/ReportPreview.astro';
-import SampleForm from '../../components/SampleForm.astro';
-import { sitePath } from '../../lib/site';
+import { findByFile } from '../../lib/content';
+import { contactEmail, linkedinUrl, sitePath } from '../../lib/site';
 
 export async function getStaticPaths() {
   const entries = await getCollection('reports');
@@ -13,8 +13,7 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { data } = entry;
-const article = data.article ? await getEntry('library', data.article) : undefined;
-if (data.article && !article) throw new Error(`Tulisan "${data.article}" di reports/${entry.id}.md tidak ditemukan`);
+const article = await findByFile('library', data.article, entry.filePath ?? entry.id);
 ---
 
 <BaseLayout title={`${data.title} · Rahmat Ramadhani`} description={data.description}>
@@ -27,13 +26,13 @@ if (data.article && !article) throw new Error(`Tulisan "${data.article}" di repo
           <p class="eyebrow">{data.meta}</p>
           <h1>{data.title}</h1>
           <p class="report-dek">{data.dek}</p>
-          <p class="report-meta">{data.pages} halaman · PDF</p>
+          <p class="report-meta">{data.pages} halaman · PDF{data.access === 'free' && ' · Gratis'}</p>
+          {data.access === 'paid' && <p class="report-price">{data.price}</p>}
           <div class="actions">
-            {data.price
-              ? <><button class="button" type="button" data-pending-buy>Beli PDF · {data.price}</button><a class="text-link" href="#sampel">Unduh sampel gratis</a></>
-              : <a class="button" href="#sampel">Unduh gratis</a>}
+            <a class="button" href={data.lynkUrl} data-download-pdf>Download PDF</a>
           </div>
-          <p class="form-status" role="status" data-buy-status></p>
+          {data.access === 'voluntary' && <p class="support-note">Gratis. Kamu juga bisa kasih dukungan seikhlasnya kalau menurutmu report ini bermanfaat.</p>}
+          <p class="data-note">PDF dikirim ke email kamu lewat Lynk.id. Nama, email, dan pembayaran diproses oleh Lynk.id, bukan oleh situs ini.</p>
           {article && <a class="case-link" href={sitePath(`library/${article.id}.html`)}>Baca ceritanya di Library&nbsp;<span aria-hidden="true">→</span></a>}
         </div>
       </header>
@@ -54,8 +53,14 @@ if (data.article && !article) throw new Error(`Tulisan "${data.article}" di repo
           </div>
         </section>
       </div>
-      <SampleForm free={!data.price} />
+      <section class="help" id="bantuan" aria-label="Bantuan">
+        <h2>Butuh bantuan?</h2>
+        <p>Kalau PDF belum masuk ke email atau ada kendala lain, hubungi saya lewat
+          {contactEmail
+            ? <><a href={`mailto:${contactEmail}`}>{contactEmail}</a> atau <a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn</a>.</>
+            : <><a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn</a>.</>}
+        </p>
+      </section>
     </div>
   </main>
-  <script>import '../../scripts/pending.js';</script>
 </BaseLayout>
