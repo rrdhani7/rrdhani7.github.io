@@ -1,6 +1,7 @@
 ---
-import { getCollection, getEntry, render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import DetailLayout from '../../layouts/DetailLayout.astro';
+import { findByFile } from '../../lib/content';
 import { linkedinUrl, sitePath } from '../../lib/site';
 
 export async function getStaticPaths() {
@@ -11,8 +12,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { data } = entry;
 const { Content } = await render(entry);
-const report = data.report ? await getEntry('reports', data.report) : undefined;
-if (data.report && !report) throw new Error(`Report "${data.report}" di library/${entry.id}.md tidak ditemukan`);
+const report = await findByFile('reports', data.report, entry.filePath ?? entry.id);
 ---
 
 <DetailLayout

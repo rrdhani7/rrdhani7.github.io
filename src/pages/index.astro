@@ -1,12 +1,12 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import EntryList from '../components/EntryList.astro';
 import AboutPanel from '../components/AboutPanel.astro';
+import { getOrdered } from '../lib/content';
 
-const library = (await getCollection('library')).sort((a, b) => a.data.order - b.data.order);
-const reports = (await getCollection('reports')).sort((a, b) => a.data.order - b.data.order);
+const library = await getOrdered('library');
+const reports = await getOrdered('reports');
 ---
 
 <BaseLayout title="Rahmat Ramadhani · QA Engineer" description="Rahmat Ramadhani membantu tim QA memakai AI tanpa kehilangan ketelitian, dengan workflow AI berbasis ground truth.">

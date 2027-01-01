@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { slugFromTitle } from '../src/lib/slug.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const output = resolve(root, 'dist');
@@ -23,9 +24,13 @@ assert.deepEqual([...home.matchAll(/data-panel="(\w+)"/g)].map(([, name]) => nam
 
 // Tiap tab menampilkan semua isinya, atau empty state kalau belum ada isi.
 for (const [section, emptyTitle] of [['library', 'Belum ada tulisan'], ['reports', 'Belum ada report']]) {
-  const slugs = readdirSync(resolve(root, 'src/content', section))
-    .filter((name) => name.endsWith('.md') && !name.startsWith('_'))
-    .map((name) => name.slice(0, -3));
+  const files = readdirSync(resolve(root, 'src/content', section)).filter((name) => name.endsWith('.md') && !name.startsWith('_'));
+  // Alamat report diambil dari judul, alamat tulisan Library dari nama file.
+  const slugs = files.map((name) => {
+    if (section === 'library') return name.slice(0, -3);
+    const title = readFileSync(resolve(root, 'src/content', section, name), 'utf8').match(/^title:\s*(.+)$/m)[1];
+    return slugFromTitle(title.trim().replace(/^(['"])(.*)\1$/, '$2'));
+  });
   assert.equal(home.includes(emptyTitle), slugs.length === 0, `Empty state ${section} tidak sesuai isi`);
   for (const slug of slugs) assert.ok(home.includes(`${section}/${slug}.html`), `Home does not link to ${section}/${slug}`);
 }
