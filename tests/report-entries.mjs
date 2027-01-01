@@ -2,9 +2,11 @@
 // main belum punya report, jadi tes ini membuat entri contoh sendiri. Jalankan: pnpm test:reports
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { publicImageExists } from '../src/lib/public-file.mjs';
+import { slugFromTitle } from '../src/lib/slug.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const support = 'Gratis. Kamu juga bisa kasih dukungan seikhlasnya kalau menurutmu report ini bermanfaat.';
@@ -20,6 +22,8 @@ const base = {
   pages: 16,
   chapters: ['Bab 1'],
   audience: ['QA engineer'],
+  // Cover asli + 3 halaman asli (PRD baris 2 poin 2). Gambar contoh, beda dari thumb.
+  previews: ['Cover', 'Halaman 2', 'Halaman 6', 'Halaman 14'].map((caption) => ({ image: 'assets/portrait-halftone.jpg', caption })),
 };
 const voluntary = { ...base, title: 'Kenapa sebagian tes tetap perlu dijalankan manual', access: 'voluntary', lynkUrl: 'https://lynk.id/contoh/report-1', article: 'good-old-days-verint' };
 const free = { ...base, order: 2, title: 'Report Gratis: Contoh', access: 'free', lynkUrl: 'https://lynk.id/contoh/report-2', article: 'tidak-ada' };
@@ -93,6 +97,16 @@ assert.match(pages['library/good-old-days-verint.html'], /reports\/kenapa-sebagi
 const orphan = build({}, { libraryReport: 'tidak-ada' });
 assert.ok(orphan.ok, orphan.log);
 assert.doesNotMatch(orphan.read('library/good-old-days-verint.html'), /Report tersedia|reports\//, 'T030: tulisan link ke report yang tidak ada');
+assert.doesNotMatch(orphan.read('index.html'), /Report tersedia/, 'T030: kartu Library berlabel Report tersedia padahal report tidak ada');
+assert.match(good.read('index.html'), /Report tersedia/, 'T030: kartu Library kehilangan label padahal report ada');
+
+// Gambar yang benar-benar ada tapi di luar public/ tetap ditolak (T019). publicImageExists membaca dari folder kerja.
+process.chdir(root);
+assert.ok(existsSync('design-exploration/2026-09-26/01-profil-ringkas.png') && publicImageExists('assets/good-old-days-verint.svg'), 'Kontrol tes gambar tidak valid');
+assert.ok(!publicImageExists('../design-exploration/2026-09-26/01-profil-ringkas.png'), 'T019: gambar di luar public/ diterima');
+
+// Huruf khusus disederhanakan, bukan dibuang (T031).
+assert.equal(slugFromTitle('Łukasz & Straße: Đoàn Ærø'), 'lukasz-strasse-doan-aero');
 
 // Entri tidak lengkap: build berhenti (T019, T031).
 const broken = {
@@ -106,8 +120,25 @@ const broken = {
   'sample tanpa sampleUrl': without(paid, 'sampleUrl'),
   'price di report sukarela': { ...voluntary, price: 'Rp10.000' },
   'sample di report gratis': { ...free, sample: true, sampleUrl: 'https://lynk.id/contoh/s' },
+  'thumb kosong': { ...voluntary, thumb: '' },
+  'thumb folder': { ...voluntary, thumb: 'assets' },
+  'thumb di luar public': { ...voluntary, thumb: '../package.json' },
+  'thumb bukan gambar': { ...voluntary, thumb: '../src/lib/slug.mjs' },
+  'lynkUrl tanpa produk': { ...voluntary, lynkUrl: 'https://lynk.id' },
+  'lynkUrl hanya #': { ...voluntary, lynkUrl: 'https://lynk.id/#' },
+  'paid Rp0': { ...paid, price: 'Rp0' },
+  'field salah ketik': { ...voluntary, artcle: 'good-old-days-verint' },
+  'field slug': { ...voluntary, slug: 'alamat-karangan' },
 };
 for (const [name, data] of Object.entries(broken)) assert.ok(!build({ rusak: data }).ok, `T019: build tetap lulus untuk entri ${name}`);
 assert.ok(!build({ a: voluntary, b: { ...free, title: voluntary.title } }).ok, 'T031: dua report dengan judul sama tidak menghentikan build');
+for (const title of ['!!!', 'Привет мир', 'Index']) {
+  const result = build({ 'judul-aneh': { ...voluntary, title } });
+  assert.ok(!result.ok, `T031: judul "${title}" tidak menghentikan build`);
+  assert.match(result.log, /reports\/judul-aneh\.md: judul/, `T031: pesan untuk judul "${title}" tidak menyebut nama file`);
+}
+const sameOrder = build({ a: voluntary, b: { ...free, order: voluntary.order } });
+assert.ok(!sameOrder.ok, 'Dua report dengan order sama tidak menghentikan build');
+assert.match(sameOrder.log, /punya order sama/, 'Pesan order sama tidak jelas');
 
 console.log('Report entry checks passed.');

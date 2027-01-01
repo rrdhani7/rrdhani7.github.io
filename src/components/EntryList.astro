@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import EntryRow from './EntryRow.astro';
+import { findByFile } from '../lib/content';
 import { linkedinUrl } from '../lib/site';
 
 interface Props {
@@ -12,6 +13,10 @@ interface Props {
 }
 
 const { section, label, entries, emptyTitle, emptyBody } = Astro.props;
+// Label "Report tersedia" hanya kalau report yang ditunjuk tulisan itu ada.
+const hasReport = new Set(
+  (await Promise.all(entries.map(async (entry) => (entry.collection === 'library' && (await findByFile('reports', entry.data.report, entry.id)) ? entry.id : undefined)))).filter(Boolean),
+);
 ---
 
 <section data-panel={section} aria-label={label} hidden={section !== 'library'}>
@@ -23,7 +28,7 @@ const { section, label, entries, emptyTitle, emptyBody } = Astro.props;
       meta={entry.data.meta}
       title={entry.data.title}
       summary={entry.data.summary}
-      badge={entry.collection === 'reports' ? (entry.data.access === 'paid' ? entry.data.price : 'Gratis') : entry.data.report && 'Report tersedia'}
+      badge={entry.collection === 'reports' ? (entry.data.access === 'paid' ? entry.data.price : 'Gratis') : hasReport.has(entry.id) ? 'Report tersedia' : undefined}
     />
   ))}
   {entries.length === 0 && (

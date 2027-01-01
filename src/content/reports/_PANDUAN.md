@@ -17,5 +17,10 @@ File berawalan `_` tidak tampil di web. Panduan ini hanya untuk Juragan dan tim.
 
    Semua tipe memakai satu tombol "Download PDF" yang langsung membuka `lynkUrl`.
 5. **Hubungkan ke Library (opsional).** Isi `article: <nama-file-tulisan>` di report dan `report: <nama-file-report>` di tulisan Library. Link hanya tampil kalau file tujuannya ada; kalau tidak ada, build menampilkan peringatan.
-6. **Cek lokal:** `pnpm test`. Build berhenti kalau `access`, `lynkUrl`, gambar daftar, atau `price` untuk report berbayar tidak ada atau salah format, atau kalau dua report punya judul sama.
+6. **Cek lokal:** `pnpm test`. Build berhenti kalau:
+   - `access`, `lynkUrl` (harus link produk, bukan hanya `https://lynk.id`), atau gambar daftar tidak ada atau salah;
+   - report berbayar tidak punya `price` atau harganya Rp0;
+   - ada field yang salah ketik atau tidak dikenal (misalnya `artcle:` atau `slug:`);
+   - dua report punya judul (alamat) sama, judul tidak menghasilkan alamat (misalnya hanya tanda baca atau huruf non-Latin), atau judulnya "Index";
+   - dua report punya `order` sama.
 7. **Buka PR.** Merge ke main langsung tayang, jadi merge hanya setelah OK Juragan dan tes klaim atau pembelian sungguhan di Lynk.id.
