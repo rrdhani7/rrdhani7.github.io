@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ReportCover from '../../components/ReportCover.astro';
 import ReportPreview from '../../components/ReportPreview.astro';
 import { findByFile } from '../../lib/content';
-import { contactEmail, linkedinUrl, sitePath } from '../../lib/site';
+import { linkedinUrl, sitePath } from '../../lib/site';
 
 export async function getStaticPaths() {
   const entries = await getCollection('reports');
@@ -29,7 +29,7 @@ const article = await findByFile('library', data.article, entry.filePath ?? entr
           <p class="report-meta">{data.pages} halaman · PDF{data.access === 'free' && ' · Gratis'}</p>
           {data.access === 'paid' && <p class="report-price">{data.price}</p>}
           <div class="actions">
-            <a class="button" href={data.lynkUrl} data-download-pdf>Download PDF</a>
+            <a class="button" href={data.lynkUrl} target="_blank" rel="noopener noreferrer" data-download-pdf>Download PDF</a>
           </div>
           {data.access === 'voluntary' && <p class="support-note">Gratis. Kamu juga bisa kasih dukungan seikhlasnya kalau menurutmu report ini bermanfaat.</p>}
           <p class="data-note">PDF dikirim ke email kamu lewat Lynk.id. Nama, email, dan pembayaran diproses oleh Lynk.id, bukan oleh situs ini.</p>
@@ -55,11 +55,7 @@ const article = await findByFile('library', data.article, entry.filePath ?? entr
       </div>
       <section class="help" id="bantuan" aria-label="Bantuan">
         <h2>Butuh bantuan?</h2>
-        <p>Kalau PDF belum masuk ke email atau ada kendala lain, hubungi saya lewat
-          {contactEmail
-            ? <><a href={`mailto:${contactEmail}`}>{contactEmail}</a> atau <a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn</a>.</>
-            : <><a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn</a>.</>}
-        </p>
+        <p>Kalau PDF belum masuk ke email atau ada kendala lain, hubungi saya lewat <a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn</a>.</p>
       </section>
     </div>
   </main>

@@ -74,11 +74,16 @@ assert.ok(!good.read('reports/report-1.html'), 'T031: alamat report masih dari n
 
 const [vol, fr, pd] = ['kenapa-sebagian-tes-tetap-perlu-dijalankan-manual', 'report-gratis-contoh', 'report-berbayar'].map((slug) => pages[`reports/${slug}.html`]);
 for (const [page, url] of [[vol, voluntary.lynkUrl], [fr, free.lynkUrl], [pd, paid.lynkUrl]]) {
-  assert.match(page, new RegExp(`<a class="button" href="${url}"[^>]*>Download PDF</a>`), 'T014: tombol Download PDF tidak membuka Lynk.id');
+  const button = page.match(/<a class="button"[^>]*>Download PDF<\/a>/)?.[0];
+  assert.ok(button?.includes(`href="${url}"`), 'T014: tombol Download PDF tidak membuka Lynk.id');
+  // Keputusan Juragan 2027-01-01: Lynk.id dibuka di tab baru, tab web porto tetap terbuka.
+  assert.match(button, /target="_blank"/, 'T014: tombol Download PDF tidak membuka tab baru');
+  assert.match(button, /rel="noopener noreferrer"/, 'T014: tombol Download PDF tanpa rel="noopener noreferrer"');
   assert.doesNotMatch(page, /<form|<input|<select/, 'T009: masih ada form di halaman report');
   assert.doesNotMatch(page, /\bBeli\b|bayar sukarela/i, 'T014/US5: kata terlarang');
   assert.match(page, /diproses oleh Lynk\.id/, 'T016: catatan data tidak ada');
   assert.match(page, /id="bantuan"[\s\S]*linkedin\.com/, 'T016: jalur kontak tidak ada');
+  assert.doesNotMatch(page, /mailto:/, 'T016: kontak harus LinkedIn saja, tanpa email');
 }
 assert.ok(vol.includes(support), 'T033: teks dukungan tidak ada');
 assert.ok(!fr.includes(support) && !pd.includes(support), 'T033: teks dukungan muncul di report non-sukarela');
