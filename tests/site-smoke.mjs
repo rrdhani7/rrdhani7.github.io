@@ -90,7 +90,7 @@ for (const { file, front, title, slug } of reports) {
   for (const heading of ['Isi report', 'Cocok untuk', 'Rahmat Ramadhani']) assert.ok(text.includes(heading), `${where}: tidak ada "${heading}"`);
 
   // Aksi utama: satu jalur "Download PDF" langsung ke produk Lynk.id report itu (nilai lynkUrl di entri), tanpa form data pembaca.
-  // Tab sama atau tab baru belum diputuskan Juragan, jadi target tidak dicek.
+  // Keputusan Juragan 2027-01-01: Lynk.id dibuka di tab baru, dengan rel noopener.
   const downloads = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].filter(([, , inner]) => textOf(inner) === 'Download PDF');
   assert.ok(downloads.length > 0, `${where}: tidak ada tautan "Download PDF"`);
   for (const [, attributes] of downloads) {
@@ -98,6 +98,8 @@ for (const { file, front, title, slug } of reports) {
     const url = URL.canParse(href) ? new URL(href) : undefined;
     assert.ok(url?.protocol === 'https:' && url.hostname === 'lynk.id', `${where}: "Download PDF" tidak ke Lynk.id (${href})`);
     assert.equal(href, field('lynkUrl'), `${where}: "Download PDF" bukan produk Lynk.id dari entri`);
+    assert.match(attributes, /\btarget="_blank"/, `${where}: "Download PDF" tidak membuka tab baru`);
+    assert.match(attributes.match(/\brel="([^"]*)"/)?.[1] ?? '', /\bnoopener\b/, `${where}: "Download PDF" tanpa rel noopener`);
   }
   assert.ok(!/<(form|input|select|textarea)\b/i.test(html), `${where}: ada form atau input di halaman report`);
   assert.ok(!/Beli PDF|Pembelian belum dibuka|Unduh (gratis|sampel|report)|\bBeli\b|bayar sukarela/i.test(text), `${where}: teks aksi lama atau kata terlarang masih tampil`);
@@ -125,9 +127,10 @@ for (const { file, front, title, slug } of reports) {
   assert.ok(figures.length >= 4 && figures.length <= 5, `${where}: preview ${figures.length} gambar, harus 4 sampai 5 (cover + 3 sampai 4 halaman)`);
   for (const figure of figures) assert.ok(textOf(figure.match(/<figcaption\b[\s\S]*?<\/figcaption>/)?.[0] ?? ''), `${where}: preview tanpa caption`);
 
-  // Jalur kontak dan catatan data (PRD baris 6): ada di tiap halaman report.
+  // Jalur kontak dan catatan data (PRD baris 6): ada di tiap halaman report. Keputusan Juragan 2027-01-01: kontak hanya LinkedIn, tanpa email (juga kalau contactEmail di src/lib/site.ts diisi).
   assert.ok(/Lynk\.id[^.]*(pembayaran|bayar)|diproses oleh Lynk\.id/i.test(text), `${where}: catatan bahwa Lynk.id memproses data tidak ada`);
-  assert.ok(/linkedin\.com|mailto:/.test(html.match(/id="bantuan"[\s\S]*?<\/section>/)?.[0] ?? ''), `${where}: jalur kontak tidak ada di halaman report`);
+  assert.ok(/linkedin\.com/.test(html.match(/id="bantuan"[\s\S]*?<\/section>/)?.[0] ?? ''), `${where}: jalur kontak LinkedIn tidak ada di halaman report`);
+  assert.ok(!/mailto:/i.test(html), `${where}: ada tautan email di halaman report (kontak hanya LinkedIn)`);
 
   // Bahasa situs dan report: "saya" dan "automation test".
   assert.ok(!/\baku\b/i.test(text), `${where}: pakai "saya", bukan "aku"`);
