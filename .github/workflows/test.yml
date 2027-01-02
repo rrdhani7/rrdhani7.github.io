@@ -1,0 +1,46 @@
+name: Test
+
+# Tes yang sama dengan job build di deploy-pages.yml, tanpa deploy, supaya PR yang gagal ketahuan sebelum merge.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check types
+        run: pnpm check
+
+      - name: Test report entries
+        run: pnpm test:reports
+
+      - name: Build site
+        run: pnpm build
+
+      - name: Smoke test site
+        run: node tests/site-smoke.mjs
