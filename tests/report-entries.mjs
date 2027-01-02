@@ -1,5 +1,5 @@
 // Cek aturan entri report (PRD RPT, T019/T031/T030/T014/T033/T032/T016) di salinan sementara proyek.
-// main belum punya report, jadi tes ini membuat entri contoh sendiri. Jalankan: pnpm test:reports
+// Tes ini memakai entri contoh sendiri, report asli di src/content/reports tidak ikut. Jalankan: pnpm test:reports
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -40,6 +40,9 @@ function build(reports, { libraryReport } = {}) {
     // Cache Astro default ada di node_modules, yang dipakai bersama. Pisahkan supaya isi build sebelumnya tidak terbawa.
     const config = join(dir, 'astro.config.mjs');
     writeFileSync(config, readFileSync(config, 'utf8').replace("output: 'static',", "output: 'static',\n  cacheDir: './.astro-cache',"));
+    // Report asli di main tidak ikut, supaya judul, order, dan empty state hanya dari entri contoh.
+    const reportDir = join(dir, 'src/content/reports');
+    for (const file of readdirSync(reportDir)) if (file.endsWith('.md') && !file.startsWith('_')) rmSync(join(reportDir, file));
     for (const [file, data] of Object.entries(reports)) writeFileSync(join(dir, 'src/content/reports', `${file}.md`), yaml(data));
     if (libraryReport) {
       const post = join(dir, 'src/content/library/good-old-days-verint.md');
