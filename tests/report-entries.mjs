@@ -1,4 +1,4 @@
-// Cek aturan entri report (PRD RPT, T019/T031/T030/T014/T033/T032/T016) di salinan sementara proyek.
+// Cek aturan entri report (PRD RPT, T019/T031/T030/T014/T033/T032/T016/T038/T039) di salinan sementara proyek.
 // Tes ini memakai entri contoh sendiri, report asli di src/content/reports tidak ikut. Jalankan: pnpm test:reports
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -25,7 +25,19 @@ const base = {
   // Cover asli + 3 halaman asli (PRD baris 2 poin 2). Gambar contoh, beda dari thumb.
   previews: ['Cover', 'Halaman 2', 'Halaman 6', 'Halaman 14'].map((caption) => ({ image: 'assets/portrait-halftone.jpg', caption })),
 };
-const voluntary = { ...base, title: 'Kenapa sebagian tes tetap perlu dijalankan manual', access: 'voluntary', lynkUrl: 'https://lynk.id/contoh/report-1', article: 'good-old-days-verint' };
+// Report 1 memakai cover gambar dan satu preview dengan gambar besar (T038/T039). Report lain tetap kartu navy.
+const realPage = 'assets/reports/kenapa-sebagian-tes-tetap-perlu-dijalankan-manual/halaman-01.png';
+const voluntary = {
+  ...base,
+  title: 'Kenapa sebagian tes tetap perlu dijalankan manual',
+  access: 'voluntary',
+  lynkUrl: 'https://lynk.id/contoh/report-1',
+  article: 'good-old-days-verint',
+  cover: 'assets/good-old-days-verint.svg',
+  coverMobile: 'assets/portrait-halftone.jpg',
+  coverAlt: 'Ilustrasi cover contoh',
+  previews: [{ image: 'assets/portrait-halftone.jpg', imageLarge: realPage, caption: 'Cover' }, ...base.previews.slice(1)],
+};
 const free = { ...base, order: 2, title: 'Report Gratis: Contoh', access: 'free', lynkUrl: 'https://lynk.id/contoh/report-2', article: 'tidak-ada' };
 const paid = { ...base, order: 3, title: 'Report Berbayar', access: 'paid', price: 'Rp99.000', sample: true, sampleUrl: 'https://lynk.id/contoh/sampel-3', lynkUrl: 'https://lynk.id/contoh/report-3' };
 
@@ -93,6 +105,21 @@ assert.ok(!fr.includes(support) && !pd.includes(support), 'T033: teks dukungan m
 assert.match(pd, /Rp99\.000/, 'US4: harga report berbayar tidak tampil');
 assert.doesNotMatch(vol, /Rp\d/, 'US5: report sukarela menampilkan harga');
 
+// T038: cover gambar lewat <picture> (desktop 4:5, HP 16:9) dengan alt sekali. Tanpa field cover: kartu navy.
+const cover = vol.match(/<div class="report-cover[^"]*">([\s\S]*?)<\/div>/)?.[1] ?? '';
+assert.match(cover, /<source media="\(min-width: 861px\)" srcset="[^"]*assets\/good-old-days-verint\.svg" width="320" height="400">/, 'T038: cover desktop tidak ada');
+assert.match(cover, /<img src="[^"]*assets\/portrait-halftone\.jpg" width="560" height="315" alt="Ilustrasi cover contoh">/, 'T038: cover HP atau alt tidak ada');
+assert.doesNotMatch(cover, /loading="lazy"|class="sheet/, 'T038: cover gambar lazy atau masih kartu navy');
+for (const page of [fr, pd]) assert.match(page, /class="report-cover">\s*<span class="sheet cover">/, 'T038: report tanpa cover tidak memakai kartu navy');
+
+// T039: tiap thumbnail jadi link ke gambar besar (imageLarge, kalau kosong image) dengan ukuran aslinya, plus petunjuk.
+const links = [...vol.matchAll(/<a class="preview-open" href="([^"]+)" data-pswp-width="(\d+)" data-pswp-height="(\d+)">\s*<img src="([^"]+)"/g)];
+assert.equal(links.length, 4, 'T039: thumbnail tidak dibungkus link lightbox');
+assert.ok(links[0][1].endsWith(realPage) && links[0][2] === '1280' && links[0][3] === '720', 'T039: link pertama tidak ke imageLarge dengan ukuran dari file');
+assert.ok(links[0][4].endsWith('portrait-halftone.jpg'), 'T039: thumbnail memakai gambar besar, bukan image');
+assert.ok(links[1][1].endsWith('portrait-halftone.jpg') && links[1][1] === links[1][4], 'T039: tanpa imageLarge, link tidak ke image');
+assert.match(vol, /Klik gambar untuk memperbesar[\s\S]*Ketuk gambar untuk memperbesar/, 'T039: petunjuk memperbesar tidak ada');
+
 const home = pages['index.html'];
 const badges = [...home.matchAll(/class="entry-badge">([^<]+)</g)].map(([, text]) => text);
 assert.deepEqual(badges.slice(-3), ['Gratis', 'Gratis', 'Rp99.000'], 'T032: label daftar salah');
@@ -137,6 +164,12 @@ const broken = {
   'paid Rp0': { ...paid, price: 'Rp0' },
   'field salah ketik': { ...voluntary, artcle: 'good-old-days-verint' },
   'field slug': { ...voluntary, slug: 'alamat-karangan' },
+  'cover tanpa coverAlt': without(voluntary, 'coverAlt'),
+  'coverAlt tanpa cover': { ...free, coverAlt: 'Ilustrasi' },
+  'coverMobile tanpa cover': { ...free, coverMobile: 'assets/portrait-halftone.jpg' },
+  'cover tidak ada di public': { ...voluntary, cover: 'assets/tidak-ada.svg' },
+  'imageLarge tidak ada di public': { ...voluntary, previews: [{ image: 'assets/portrait-halftone.jpg', imageLarge: 'assets/tidak-ada.png', caption: 'Cover' }] },
+  'preview salah ketik': { ...voluntary, previews: [{ image: 'assets/portrait-halftone.jpg', imagelarge: 'assets/portrait-halftone.jpg', caption: 'Cover' }] },
 };
 for (const [name, data] of Object.entries(broken)) assert.ok(!build({ rusak: data }).ok, `T019: build tetap lulus untuk entri ${name}`);
 assert.ok(!build({ a: voluntary, b: { ...free, title: voluntary.title } }).ok, 'T031: dua report dengan judul sama tidak menghentikan build');

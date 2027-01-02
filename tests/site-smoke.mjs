@@ -97,6 +97,16 @@ for (const { file, front, title, slug } of reports) {
   assert.ok(text.includes(`${field('pages')} halaman`), `${where}: jumlah halaman tidak tampil`);
   for (const heading of ['Isi report', 'Cocok untuk', 'Rahmat Ramadhani']) assert.ok(text.includes(heading), `${where}: tidak ada "${heading}"`);
 
+  // Cover (keputusan Juragan 2027-01-02): gambar cover kalau entri punya cover, selain itu kartu navy. Judul tidak diulang di cover.
+  const cover = html.match(/<div class="report-cover[^"]*">([\s\S]*?)<\/div>/)?.[1] ?? '';
+  if (field('cover')) {
+    assert.ok(cover.includes('<picture>') && cover.includes(`alt="${field('coverAlt')}"`), `${where}: cover gambar atau alt-nya tidak tampil`);
+    assert.ok(!textOf(cover).includes(title), `${where}: judul terbaca dua kali di cover`);
+  } else assert.ok(cover.includes('class="sheet cover"'), `${where}: report tanpa cover tidak memakai kartu navy`);
+  // Preview bisa diperbesar: tiap thumbnail di dalam link ke gambar (lightbox, tanpa JS tetap terbuka).
+  const thumbs = html.match(/<div class="preview-grid">[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.equal((thumbs.match(/<img\b/g) ?? []).length, (thumbs.match(/<a class="preview-open" href="[^"]+\.(png|jpe?g|webp|avif|svg)" data-pswp-width="\d+" data-pswp-height="\d+">\s*<img\b/g) ?? []).length, `${where}: ada thumbnail preview tanpa link untuk memperbesar`);
+
   // Aksi utama: satu jalur "Download PDF" langsung ke produk Lynk.id report itu (nilai lynkUrl di entri), tanpa form data pembaca.
   // Keputusan Juragan 2027-01-01: Lynk.id dibuka di tab baru, dengan rel noopener.
   const downloads = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].filter(([, , inner]) => textOf(inner) === 'Download PDF');

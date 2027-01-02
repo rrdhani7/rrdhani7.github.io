@@ -21,7 +21,14 @@ const article = await findByFile('library', data.article, entry.filePath ?? entr
     <div class="wrap report-top">
       <a class="back-link" href={sitePath('index.html?section=reports')}><span aria-hidden="true">←</span>&nbsp;Reports</a>
       <header class="report-header">
-        <div class="report-cover"><ReportCover title={data.title} /></div>
+        <div class:list={['report-cover', data.cover && 'report-cover-image']}>
+          {data.cover ? (
+            <picture>
+              <source media="(min-width: 861px)" srcset={sitePath(data.cover)} width="320" height="400" />
+              <img src={sitePath(data.coverMobile ?? data.cover)} width="560" height="315" alt={data.coverAlt} />
+            </picture>
+          ) : <ReportCover title={data.title} />}
+        </div>
         <div>
           <p class="eyebrow">{data.meta}</p>
           <h1>{data.title}</h1>
