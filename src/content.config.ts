@@ -74,7 +74,18 @@ const reports = defineCollection({
       sampleUrl: lynkUrl.optional(),
       chapters: z.array(z.string()).min(1),
       audience: z.array(z.string()).min(1),
-      previews: z.array(z.object({ image: z.string(), caption: z.string() })).default([]),
+      // Cover atas halaman (keputusan Juragan 2027-01-02). Kosong: tetap kartu navy. Desktop 4:5, HP 16:9.
+      cover: z.string().refine(publicImageExists, 'cover harus file gambar yang ada di dalam public/').optional(),
+      coverMobile: z.string().refine(publicImageExists, 'coverMobile harus file gambar yang ada di dalam public/').optional(),
+      coverAlt: z.string().optional(),
+      // imageLarge: gambar besar untuk lightbox (misalnya halaman-01@2x.png). Kosong: lightbox memakai image.
+      previews: z
+        .array(z.strictObject({
+          image: z.string().refine(publicImageExists, 'gambar preview harus file gambar yang ada di dalam public/'),
+          imageLarge: z.string().refine(publicImageExists, 'imageLarge harus file gambar yang ada di dalam public/').optional(),
+          caption: z.string(),
+        }))
+        .default([]),
       // Nama file di src/content/library tanpa .md, kalau report ini punya tulisan.
       article: z.string().optional(),
     })
@@ -90,6 +101,8 @@ const reports = defineCollection({
       }
       if (data.sample && !data.sampleUrl) issue('sampleUrl', 'sample: true wajib punya sampleUrl');
       if (!data.sample && data.sampleUrl) issue('sampleUrl', 'sampleUrl hanya dipakai kalau sample: true');
+      if (data.cover && !data.coverAlt?.trim()) issue('coverAlt', 'cover wajib punya coverAlt');
+      if (!data.cover && (data.coverMobile || data.coverAlt)) issue('cover', 'coverMobile dan coverAlt hanya dipakai kalau cover diisi');
     }),
 });
 

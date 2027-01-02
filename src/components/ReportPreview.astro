@@ -1,21 +1,124 @@
 ---
+import { publicImageSize } from '../lib/public-file.mjs';
 import { sitePath } from '../lib/site';
 
 interface Props {
-  pages: { image: string; caption: string }[];
+  pages: { image: string; imageLarge?: string; caption: string }[];
 }
+
+// Tanpa JS, link membuka gambar besar langsung. Dengan JS, link membuka lightbox (PhotoSwipe) di gambar yang sama.
+const pages = Astro.props.pages.map((page) => {
+  const large = page.imageLarge ?? page.image;
+  const size = publicImageSize(large) ?? (page.imageLarge ? { width: 2560, height: 1440 } : { width: 1280, height: 720 });
+  return { ...page, large, size };
+});
 ---
 
 <section class="preview" aria-label="Preview isi">
   <div class="wrap">
-    <h2>Preview isi</h2>
+    <div class="preview-head">
+      <h2>Preview isi</h2>
+      <p class="preview-hint"><span class="mouse">Klik gambar untuk memperbesar</span><span class="touch">Ketuk gambar untuk memperbesar</span></p>
+    </div>
     <div class="preview-grid">
-      {Astro.props.pages.map(({ image, caption }) => (
+      {pages.map(({ image, large, size, caption }) => (
         <figure>
-          <img src={sitePath(image)} alt={`Halaman report: ${caption}`} loading="lazy" />
+          <a class="preview-open" href={sitePath(large)} data-pswp-width={size.width} data-pswp-height={size.height}>
+            <img src={sitePath(image)} alt={`Halaman report: ${caption}`} loading="lazy" width="1280" height="720" />
+          </a>
           <figcaption>{caption}</figcaption>
         </figure>
       ))}
     </div>
   </div>
 </section>
+
+<script>
+  import PhotoSwipeLightbox from 'photoswipe/lightbox';
+  import 'photoswipe/style.css';
+
+  const icon = (path: string) => `<svg aria-hidden="true" class="pswp__icn" viewBox="0 0 24 24" width="24" height="24"><path d="${path}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+  const lightbox = new PhotoSwipeLightbox({
+    gallery: '.preview-grid',
+    children: 'a.preview-open',
+    // Kode utama PhotoSwipe baru dimuat saat thumbnail pertama diklik.
+    pswpModule: () => import('photoswipe'),
+    bgOpacity: 1,
+    loop: false,
+    closeOnVerticalDrag: true,
+    imageClickAction: 'zoom',
+    paddingFn: (viewport) => viewport.x > 860
+      ? { top: 64, bottom: 88, left: 96, right: 96 }
+      : { top: 56, bottom: 130, left: 0, right: 0 },
+    // Dihitung dalam piksel layar, bukan piksel gambar, supaya zoom tetap 1920 px (desktop) dan 2,5x (HP)
+    // juga untuk gambar 1280 yang belum punya imageLarge. Dengan gambar 2560, hasilnya sama dengan batas 0,75 dan 1:1.
+    secondaryZoomLevel: (zoom) => Math.min(zoom.fit * 2.5, 1920 / (zoom.elementSize?.x || 1920)),
+    maxZoomLevel: (zoom) => Math.min(zoom.fit * 4, 2560 / (zoom.elementSize?.x || 2560)),
+    // Fokus diatur sendiri di bawah: masuk saat buka (juga lewat klik), kembali ke thumbnail saat tutup.
+    returnFocus: false,
+    closeTitle: 'Tutup',
+    zoomTitle: 'Perbesar atau perkecil',
+    arrowPrevTitle: 'Gambar sebelumnya',
+    arrowNextTitle: 'Gambar berikutnya',
+    errorMsg: 'Gambar gagal dimuat.',
+    indexIndicatorSep: ' / ',
+    closeSVG: icon('M6 6l12 12M18 6L6 18'),
+    zoomSVG: icon('M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20M8 10.5h5M10.5 8v5'),
+    arrowPrevSVG: icon('M14.5 6l-6 6 6 6'),
+    arrowNextSVG: icon('M9.5 6l6 6-6 6'),
+  });
+
+  lightbox.on('uiRegister', () => {
+    lightbox.pswp?.ui?.registerElement({
+      name: 'caption',
+      className: 'pswp__caption',
+      appendTo: 'root',
+      onInit: (el, pswp) => {
+        el.setAttribute('aria-live', 'polite');
+        const update = () => {
+          el.textContent = pswp.currSlide?.data.element?.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
+        };
+        pswp.on('change', update);
+        update();
+      },
+    });
+  });
+
+  // Tab dan Shift+Tab berputar di tombol lightbox yang terlihat, tidak keluar ke halaman di belakang.
+  // Lewat event keydown PhotoSwipe, supaya penanganan Tab bawaannya (fokus ke root) tidak ikut jalan.
+  lightbox.on('keydown', (event) => {
+    const { originalEvent } = event;
+    const element = lightbox.pswp?.element;
+    if (originalEvent.key !== 'Tab' || !element) return;
+    const buttons = [...element.querySelectorAll<HTMLButtonElement>('.pswp__button')].filter((button) => !button.disabled && button.offsetParent);
+    if (!buttons.length) return;
+    const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const next = originalEvent.shiftKey ? (at <= 0 ? buttons.length - 1 : at - 1) : (at + 1) % buttons.length;
+    event.preventDefault();
+    originalEvent.preventDefault();
+    buttons[next].focus();
+  });
+
+  // Scroll halaman dikunci selama lightbox terbuka. Lebar scrollbar diganti padding supaya halaman tidak bergeser.
+  const root = document.documentElement;
+  let opener: HTMLElement | undefined;
+  lightbox.on('beforeOpen', () => {
+    opener = document.querySelectorAll<HTMLElement>('.preview-grid a.preview-open')[lightbox.pswp?.options.index ?? 0];
+    root.style.paddingRight = `${window.innerWidth - root.clientWidth}px`;
+    root.style.overflow = 'hidden';
+  });
+  lightbox.on('afterInit', () => {
+    const element = lightbox.pswp?.element;
+    element?.setAttribute('aria-modal', 'true');
+    element?.setAttribute('aria-label', 'Preview isi');
+    element?.focus({ preventScroll: true });
+  });
+  lightbox.on('destroy', () => {
+    root.style.overflow = '';
+    root.style.paddingRight = '';
+    opener?.focus({ preventScroll: true });
+  });
+
+  lightbox.init();
+</script>

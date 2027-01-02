@@ -5,7 +5,8 @@ File berawalan `_` tidak tampil di web. Panduan ini hanya untuk Juragan dan tim.
 1. **Siapkan produk di Lynk.id.** Report gratis atau dukungan seikhlasnya: produk Rp0 dengan nominal opsional. Report berbayar: produk dengan harga final. Kalau report berbayar punya sampel, buat juga produk sampel Rp0 (4-5 halaman). PDF lengkap hanya diunggah ke Lynk.id, jangan pernah ke repo ini.
 2. **Siapkan gambar** di `public/assets/`:
    - gambar daftar (`thumb`), terpisah dari cover PDF, judul terlihat utuh;
-   - 3-4 gambar preview: cover asli dan halaman asli report.
+   - 3-4 gambar preview: cover asli dan halaman asli report (1280 x 720), plus versi besar 2560 x 1440 (`imageLarge`) untuk tampilan diperbesar;
+   - opsional: cover atas halaman (`cover` 4:5 untuk desktop, `coverMobile` 16:9 untuk HP, `coverAlt` wajib kalau ada cover). Tanpa `cover`, halaman memakai kartu navy dengan judul.
 3. **Salin `_template.md`** jadi `src/content/reports/<nama-file>.md`, lalu isi semua field. Nama file bebas, tapi alamat halaman selalu diambil dari `title`, misalnya "Kenapa sebagian tes tetap perlu dijalankan manual" jadi `reports/kenapa-sebagian-tes-tetap-perlu-dijalankan-manual.html`. Kalau judul diganti, alamatnya ikut berganti.
 4. **Pilih `access` dengan sengaja:**
 
