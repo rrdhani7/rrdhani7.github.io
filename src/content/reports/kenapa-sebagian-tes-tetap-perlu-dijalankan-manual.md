@@ -24,8 +24,8 @@ previews:
     caption: "Cover: rencana tes rilis yang membagi tugas automation test dan tes manual"
   - image: assets/reports/kenapa-sebagian-tes-tetap-perlu-dijalankan-manual/halaman-02.png
     caption: "Halaman 2: kenapa saya menulis report ini, dan hipotesis saya"
-  - image: assets/reports/kenapa-sebagian-tes-tetap-perlu-dijalankan-manual/halaman-03.png
-    caption: "Halaman 3: pembatas bab 01, Penelitian yang dipakai"
+  - image: assets/reports/kenapa-sebagian-tes-tetap-perlu-dijalankan-manual/halaman-04.png
+    caption: "Halaman 4: lima penelitian yang dipakai, dari tahun 1978 sampai 2026"
   - image: assets/reports/kenapa-sebagian-tes-tetap-perlu-dijalankan-manual/halaman-06.png
     caption: "Halaman 6: yang kita buat sendiri lebih mudah diingat (56% banding 47%)"
 ---
