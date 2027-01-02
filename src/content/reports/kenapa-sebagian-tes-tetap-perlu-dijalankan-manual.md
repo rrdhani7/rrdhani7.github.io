@@ -7,10 +7,10 @@ thumb: assets/reports/kenapa-sebagian-tes-tetap-perlu-dijalankan-manual/thumb.pn
 cover: assets/reports/kenapa-sebagian-tes-tetap-perlu-dijalankan-manual/cover-desktop.svg
 coverMobile: assets/reports/kenapa-sebagian-tes-tetap-perlu-dijalankan-manual/cover-mobile.svg
 coverAlt: "Ilustrasi cover: satu alur berwarna melewati jaringan langkah abu-abu"
-thumbAlt: Gambar alur fitur berupa garis berwarna di atas jaringan titik abu, dengan judul Kenapa sebagian tes tetap perlu dijalankan manual dan keterangan Report PDF, 18 halaman
+thumbAlt: Gambar alur fitur berupa garis berwarna di atas jaringan titik abu, dengan judul Kenapa sebagian tes tetap perlu dijalankan manual dan keterangan Report PDF, 20 halaman
 dek: AI sekarang bisa membuat test case dan script automation test, tapi risikonya fitur bisa rilis tanpa kita benar-benar paham fitur dan test case-nya. Di report ini saya membaca lima penelitian psikologi tentang ingatan, keahlian, dan bantuan autopilot serta AI, lalu menuliskan apa artinya untuk pekerjaan QA.
-description: Report PDF 18 halaman dari Rahmat Ramadhani tentang lima penelitian psikologi soal ingatan, keahlian, dan bantuan AI, serta usulan pembagian tugas antara automation test dan tes manual untuk QA.
-pages: 18
+description: Report PDF 20 halaman dari Rahmat Ramadhani tentang lima penelitian psikologi soal ingatan, keahlian, dan bantuan AI, serta usulan pembagian tugas antara automation test dan tes manual untuk QA.
+pages: 20
 access: voluntary
 lynkUrl: https://lynk.id/rrdhani/vlxlzv4gxm78
 chapters:
